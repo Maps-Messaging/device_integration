@@ -31,12 +31,12 @@ public abstract class Sen6xMeasurementManager {
   private final Sen6xCommandHelper helper;
   private final int commandId;
   private final int length;
-  private long lastReadTime = System.currentTimeMillis();
-  private MeasurementBlock cachedBlock;
-  private boolean receivedMeasurement;
   private final GetDataReadyFlagCommand getReadyFlagCommand;
   // Installed by the owning sensor before publication; bound reads acquire the sensor lock before this manager.
   private final AtomicReference<ResetMonitor> resetMonitor = new AtomicReference<>();
+  private long lastReadTime = System.currentTimeMillis();
+  private MeasurementBlock cachedBlock;
+  private boolean receivedMeasurement;
 
   protected Sen6xMeasurementManager(Sen6xCommandHelper helper, int commandId, int length) {
     this.helper = helper;
@@ -46,8 +46,26 @@ public abstract class Sen6xMeasurementManager {
     cachedBlock = new MeasurementBlock();
   }
 
-  public synchronized boolean hasLocked(){
-    return (System.currentTimeMillis() - 15000 ) > lastReadTime;
+  protected static float parseUnsignedMeasurement(byte[] raw, int offset) {
+    int value = parseUInt16(raw, offset);
+    return value == 0xffff ? Float.NaN : (float) value;
+  }
+
+  protected static float parseSignedMeasurement(byte[] raw, int offset) {
+    short value = parseInt16(raw, offset);
+    return value == 0x7fff ? Float.NaN : (float) value;
+  }
+
+  protected static int parseUInt16(byte[] raw, int offset) {
+    return ((raw[offset] & 0xFF) << 8) | (raw[offset + 1] & 0xFF);
+  }
+
+  protected static short parseInt16(byte[] raw, int offset) {
+    return (short) (((raw[offset] & 0xFF) << 8) | (raw[offset + 1] & 0xFF));
+  }
+
+  public synchronized boolean hasLocked() {
+    return (System.currentTimeMillis() - 15000) > lastReadTime;
   }
 
   public void setResetMonitor(ResetMonitor resetMonitor) {
@@ -80,28 +98,9 @@ public abstract class Sen6xMeasurementManager {
 
   protected abstract MeasurementBlock processResponse(byte[] data) throws IOException;
 
-
-  protected static float parseUnsignedMeasurement(byte[] raw, int offset) {
-    int value = parseUInt16(raw, offset);
-    return value == 0xffff ? Float.NaN : (float) value;
-  }
-
-  protected static float parseSignedMeasurement(byte[] raw, int offset) {
-    short value = parseInt16(raw, offset);
-    return value == 0x7fff ? Float.NaN : (float) value;
-  }
-
   public synchronized void invalidate() {
     cachedBlock = new MeasurementBlock();
     receivedMeasurement = false;
     lastReadTime = System.currentTimeMillis();
-  }
-
-  protected static int parseUInt16(byte[] raw, int offset) {
-    return ((raw[offset] & 0xFF) << 8) | (raw[offset + 1] & 0xFF);
-  }
-
-  protected static short parseInt16(byte[] raw, int offset) {
-    return (short) (((raw[offset] & 0xFF) << 8) | (raw[offset + 1] & 0xFF));
   }
 }

@@ -37,6 +37,11 @@ public class Ds3231Controller extends I2CDeviceController {
     rtc = null;
   }
 
+  public Ds3231Controller(AddressableDevice device) throws IOException {
+    super(device);
+    rtc = new Ds3231Rtc(device);
+  }
+
   @Override
   public String getName() {
     return "DS3231";
@@ -45,11 +50,6 @@ public class Ds3231Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "Real Time Clock with temperature calibration";
-  }
-
-  public Ds3231Controller(AddressableDevice device) throws IOException {
-    super(device);
-    rtc = new Ds3231Rtc(device);
   }
 
   public I2CDevice getDevice() {

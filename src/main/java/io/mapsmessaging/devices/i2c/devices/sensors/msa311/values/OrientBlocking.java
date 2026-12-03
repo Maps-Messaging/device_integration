@@ -23,10 +23,7 @@ import lombok.Getter;
 
 @Getter
 public enum OrientBlocking {
-  NO_BLOCKING(0b00),
-  Z_AXIS_BLOCKING(0b01),
-  Z_AXIS_BLOCKING_OR_SLOPE(0b10),
-  NO_BLOCKING2(0b11);
+  NO_BLOCKING(0b00), Z_AXIS_BLOCKING(0b01), Z_AXIS_BLOCKING_OR_SLOPE(0b10), NO_BLOCKING2(0b11);
 
   private final int value;
 

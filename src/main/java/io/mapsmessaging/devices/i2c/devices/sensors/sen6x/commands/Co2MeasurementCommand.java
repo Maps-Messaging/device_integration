@@ -28,9 +28,7 @@ public class Co2MeasurementCommand extends AbstractMeasurementCommand {
   private final ResetMonitor resetMonitor;
 
   public Co2MeasurementCommand(ResetMonitor resetMonitor, Sen6xMeasurementManager manager) {
-    super(
-        manager,
-        "CO₂",                     // name
+    super(manager, "CO₂",                     // name
         "ppm",                    // unit
         "Carbon dioxide level",   // description
         420.0f,                   // example
@@ -44,7 +42,7 @@ public class Co2MeasurementCommand extends AbstractMeasurementCommand {
 
   @Override
   public float getValue() throws IOException {
-    float val =manager.getMeasurementBlock().getCo2ppm();
+    float val = manager.getMeasurementBlock().co2ppm();
     resetMonitor.check();
     return val;
   }

@@ -80,13 +80,15 @@ public class Mcp3y0xController extends SpiDeviceController {
 
   @Override
   public String getName() {
-    if (device == null) return NAME;
+    if (device == null)
+      return NAME;
     return device.getName();
   }
 
   @Override
   public String getDescription() {
-    if (device == null) return NAME;
+    if (device == null)
+      return NAME;
     return device.getDescription();
   }
 

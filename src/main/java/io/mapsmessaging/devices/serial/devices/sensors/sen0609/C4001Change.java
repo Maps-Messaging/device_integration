@@ -7,9 +7,11 @@ package io.mapsmessaging.devices.serial.devices.sensors.sen0609;
 import java.time.Instant;
 import java.util.List;
 
-/** Comparison of two complete observations; a change FIFO entry is emitted only for non-empty fields. */
-public record C4001Change(Instant previousTimestamp, Instant timestamp, List<String> changedFields,
-                          C4001Observation previous, C4001Observation current) {
+/**
+ * Comparison of two complete observations; a change FIFO entry is emitted only for non-empty fields.
+ */
+public record C4001Change(Instant previousTimestamp, Instant timestamp, List<String> changedFields, C4001Observation previous,
+                          C4001Observation current) {
   public C4001Change {
     changedFields = List.copyOf(changedFields);
   }

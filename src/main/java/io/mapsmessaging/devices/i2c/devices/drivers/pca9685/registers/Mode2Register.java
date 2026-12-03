@@ -83,11 +83,6 @@ public class Mode2Register extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new Mode2Data(
-        isInvertLogic(),
-        getOutputChangeOnAck(),
-        getOutputTotemPole(),
-        getOutputDriver()
-    );
+    return new Mode2Data(isInvertLogic(), getOutputChangeOnAck(), getOutputTotemPole(), getOutputDriver());
   }
 }

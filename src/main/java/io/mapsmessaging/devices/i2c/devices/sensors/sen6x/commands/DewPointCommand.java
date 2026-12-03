@@ -26,23 +26,13 @@ import java.io.IOException;
 public class DewPointCommand extends AbstractMeasurementCommand {
 
   public DewPointCommand(Sen6xMeasurementManager manager) {
-    super(
-        manager,
-  "Dew Point",
-  "°C",
-  "Dew Point",
-  1.0f,
-  true,
-  0.0f,
-  100.0f,
-1
-    );
+    super(manager, "Dew Point", "°C", "Dew Point", 1.0f, true, 0.0f, 100.0f, 1);
   }
 
   @Override
   public float getValue() throws IOException {
-    float temp = manager.getMeasurementBlock().getTemperatureC();
-    float humidity = manager.getMeasurementBlock().getHumidityPercent();
+    float temp = manager.getMeasurementBlock().temperatureC();
+    float humidity = manager.getMeasurementBlock().humidityPercent();
     return (float) ComputeDewPoint.computeDewPoint(temp, humidity);
   }
 }

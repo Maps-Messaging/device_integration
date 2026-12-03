@@ -28,14 +28,40 @@ public class Sen6xStatusSupplier {
     this.command = command;
   }
 
-  public boolean isFanError() throws java.io.IOException     { return command.execute().isFanError(); }
-  public boolean isRhtError() throws java.io.IOException     { return command.execute().isRhtError(); }
-  public boolean isGasError() throws java.io.IOException     { return command.execute().isGasError(); }
-  public boolean isCo2_2Error() throws java.io.IOException   { return command.execute().isCo2_2Error(); }
-  public boolean isHchoError() throws java.io.IOException    { return command.execute().isHchoError(); }
-  public boolean isPmError() throws java.io.IOException      { return command.execute().isPmError(); }
-  public boolean isCo2_1Error() throws java.io.IOException   { return command.execute().isCo2_1Error(); }
-  public boolean isSpeedWarning() throws java.io.IOException { return command.execute().isSpeedWarning(); }
-  public boolean isCompensationActive() throws java.io.IOException { return command.execute().isCompensationActive(); }
+  public boolean isFanError() throws java.io.IOException {
+    return command.execute().isFanError();
+  }
+
+  public boolean isRhtError() throws java.io.IOException {
+    return command.execute().isRhtError();
+  }
+
+  public boolean isGasError() throws java.io.IOException {
+    return command.execute().isGasError();
+  }
+
+  public boolean isCo2_2Error() throws java.io.IOException {
+    return command.execute().isCo2_2Error();
+  }
+
+  public boolean isHchoError() throws java.io.IOException {
+    return command.execute().isHchoError();
+  }
+
+  public boolean isPmError() throws java.io.IOException {
+    return command.execute().isPmError();
+  }
+
+  public boolean isCo2_1Error() throws java.io.IOException {
+    return command.execute().isCo2_1Error();
+  }
+
+  public boolean isSpeedWarning() throws java.io.IOException {
+    return command.execute().isSpeedWarning();
+  }
+
+  public boolean isCompensationActive() throws java.io.IOException {
+    return command.execute().isCompensationActive();
+  }
 
 }

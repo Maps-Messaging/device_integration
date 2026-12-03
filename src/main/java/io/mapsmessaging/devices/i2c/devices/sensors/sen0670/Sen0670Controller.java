@@ -18,25 +18,59 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/** SEN0670 controller: only cached complete inference batches are returned to applications. */
+/**
+ * SEN0670 controller: only cached complete inference batches are returned to applications.
+ */
 public final class Sen0670Controller extends I2CDeviceController {
   private final Sen0670Sensor sensor;
 
-  public Sen0670Controller() { sensor = null; }
+  public Sen0670Controller() {
+    sensor = null;
+  }
 
   public Sen0670Controller(AddressableDevice device) throws IOException {
     super(device);
     sensor = new Sen0670Sensor(device);
   }
 
-  @Override public String getName() { return "SEN0670"; }
-  @Override public String getDescription() { return "DFRobot Human Pose, Hand and Gesture sensor"; }
-  @Override public DeviceType getType() { return DeviceType.SENSOR; }
-  @Override public I2CDevice getDevice() { return sensor; }
-  @Override public int[] getAddressRange() { return new int[]{Sen0670Protocol.ADDRESS}; }
-  @Override public boolean canDetect() { return true; }
+  private static JsonObject typed(String type) {
+    JsonObject result = new JsonObject();
+    result.addProperty("type", type);
+    return result;
+  }
 
-  @Override public boolean detect(AddressableDevice device) {
+  @Override
+  public String getName() {
+    return "SEN0670";
+  }
+
+  @Override
+  public String getDescription() {
+    return "DFRobot Human Pose, Hand and Gesture sensor";
+  }
+
+  @Override
+  public DeviceType getType() {
+    return DeviceType.SENSOR;
+  }
+
+  @Override
+  public I2CDevice getDevice() {
+    return sensor;
+  }
+
+  @Override
+  public int[] getAddressRange() {
+    return new int[]{Sen0670Protocol.ADDRESS};
+  }
+
+  @Override
+  public boolean canDetect() {
+    return true;
+  }
+
+  @Override
+  public boolean detect(AddressableDevice device) {
     try {
       new Sen0670Protocol(device).initialize();
       return true;
@@ -45,11 +79,13 @@ public final class Sen0670Controller extends I2CDeviceController {
     }
   }
 
-  @Override public I2CDeviceController mount(AddressableDevice device) throws IOException {
+  @Override
+  public I2CDeviceController mount(AddressableDevice device) throws IOException {
     return new Sen0670Controller(device);
   }
 
-  @Override public SchemaConfig getSchema() {
+  @Override
+  public SchemaConfig getSchema() {
     JsonObject schema = new JsonObject();
     schema.addProperty("type", "object");
     JsonObject properties = new JsonObject();
@@ -94,16 +130,13 @@ public final class Sen0670Controller extends I2CDeviceController {
     return config;
   }
 
-  private static JsonObject typed(String type) {
-    JsonObject result = new JsonObject();
-    result.addProperty("type", type);
-    return result;
-  }
-
-  @Override public byte[] getDeviceState() throws IOException {
-    if (sensor == null) throw new IOException("SEN0670 is not mounted");
+  @Override
+  public byte[] getDeviceState() throws IOException {
+    if (sensor == null)
+      throw new IOException("SEN0670 is not mounted");
     Sen0670DataSet batch = sensor.getData();
-    if (batch == null) return null;
+    if (batch == null)
+      return null;
     JsonObject state = new JsonObject();
     state.addProperty("hasData", true);
     state.addProperty("timestamp", batch.timestamp().toString());
@@ -136,13 +169,13 @@ public final class Sen0670Controller extends I2CDeviceController {
     return state.toString().getBytes(StandardCharsets.UTF_8);
   }
 
-  @Override public byte[] getConfigEventDescription() {
+  @Override
+  public byte[] getConfigEventDescription() {
     JsonObject description = new JsonObject();
     description.addProperty("device", getName());
     description.addProperty("description", getDescription());
     JsonObject commands = new JsonObject();
-    for (String command : List.of("SET_MODEL", "SET_CONFIDENCE", "SET_IOU", "SET_SIMILARITY",
-        "SET_KEYPOINT_OUTPUT", "GET_LEARNED_NAMES")) {
+    for (String command : List.of("SET_MODEL", "SET_CONFIDENCE", "SET_IOU", "SET_SIMILARITY", "SET_KEYPOINT_OUTPUT", "GET_LEARNED_NAMES")) {
       JsonObject metadata = new JsonObject();
       metadata.addProperty("description", command.replace('_', ' ').toLowerCase());
       JsonObject parameters = typed("object");
@@ -150,11 +183,14 @@ public final class Sen0670Controller extends I2CDeviceController {
       JsonObject value = typed("integer");
       if ("SET_MODEL".equals(command)) {
         JsonArray options = new JsonArray();
-        options.add(1); options.add(3); options.add(4);
+        options.add(1);
+        options.add(3);
+        options.add(4);
         value.add("enum", options);
       } else if ("GET_LEARNED_NAMES".equals(command)) {
         JsonArray options = new JsonArray();
-        options.add(1); options.add(3);
+        options.add(1);
+        options.add(3);
         value.add("enum", options);
       } else {
         value.addProperty("minimum", 0);
@@ -174,13 +210,13 @@ public final class Sen0670Controller extends I2CDeviceController {
     return description.toString().getBytes(StandardCharsets.UTF_8);
   }
 
-  @Override public byte[] executeConfigCommand(byte[] payload) throws IOException {
-    if (sensor == null) throw new IOException("SEN0670 is not mounted");
+  @Override
+  public byte[] executeConfigCommand(byte[] payload) throws IOException {
+    if (sensor == null)
+      throw new IOException("SEN0670 is not mounted");
     try {
       JsonObject request = JsonParser.parseString(new String(payload, StandardCharsets.UTF_8)).getAsJsonObject();
-      if (request.size() != 2 || !request.has("command") || !request.has("value")
-          || !request.get("command").isJsonPrimitive() || !request.get("command").getAsJsonPrimitive().isString()
-          || !request.get("value").isJsonPrimitive() || !request.get("value").getAsJsonPrimitive().isNumber()) {
+      if (request.size() != 2 || !request.has("command") || !request.has("value") || !request.get("command").isJsonPrimitive() || !request.get("command").getAsJsonPrimitive().isString() || !request.get("value").isJsonPrimitive() || !request.get("value").getAsJsonPrimitive().isNumber()) {
         throw new IOException("SEN0670 request requires command and integer value");
       }
       String command = request.get("command").getAsString();

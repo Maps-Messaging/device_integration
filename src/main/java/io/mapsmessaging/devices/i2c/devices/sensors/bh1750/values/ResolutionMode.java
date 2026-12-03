@@ -24,9 +24,7 @@ import lombok.Getter;
 @Getter
 public enum ResolutionMode {
 
-  H_RESOLUTION_MODE(0b00000000, 1f, 120, 1),
-  H_RESOLUTION_MODE_2(0B00000001, 2f, 120, 0),
-  L_RESOLUTION_MODE(0b00000011, 1f, 16, 0);
+  H_RESOLUTION_MODE(0b00000000, 1f, 120, 1), H_RESOLUTION_MODE_2(0B00000001, 2f, 120, 0), L_RESOLUTION_MODE(0b00000011, 1f, 16, 0);
 
   private final int mask;
 

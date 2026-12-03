@@ -49,6 +49,13 @@ public class BNO055Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  protected BNO055Controller(AddressableDevice device) throws IOException {
+    super(device);
+    synchronized (I2CDeviceScheduler.getI2cBusLock()) {
+      sensor = new BNO055Sensor(device);
+    }
+  }
+
   @Override
   public String getName() {
     return "BNO055";
@@ -57,13 +64,6 @@ public class BNO055Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "BNO055 orientation sensor";
-  }
-
-  protected BNO055Controller(AddressableDevice device) throws IOException {
-    super(device);
-    synchronized (I2CDeviceScheduler.getI2cBusLock()) {
-      sensor = new BNO055Sensor(device);
-    }
   }
 
   public I2CDevice getDevice() {
@@ -93,9 +93,9 @@ public class BNO055Controller extends I2CDeviceController {
     JsonObject jsonObject = new JsonObject();
     if (sensor != null) {
       Orientation orientation = sensor.getOrientation();
-      jsonObject.addProperty("heading", orientation.getX());
-      jsonObject.addProperty("roll", orientation.getY());
-      jsonObject.addProperty("pitch", orientation.getZ());
+      jsonObject.addProperty("heading", orientation.x());
+      jsonObject.addProperty("roll", orientation.y());
+      jsonObject.addProperty("pitch", orientation.z());
     }
     return gson.toJson(jsonObject).getBytes(StandardCharsets.UTF_8);
   }
@@ -131,7 +131,7 @@ public class BNO055Controller extends I2CDeviceController {
     JsonObject state = new JsonObject();
     state.addProperty("type", SCHEMA_OBJECT);
     JsonObject fields = new JsonObject();
-    for (String field : new String[] {"heading", "roll", "pitch"}) {
+    for (String field : new String[]{"heading", "roll", "pitch"}) {
       JsonObject value = new JsonObject();
       value.addProperty("type", "number");
       value.addProperty("description", "Euler orientation angle in degrees");
@@ -161,12 +161,11 @@ public class BNO055Controller extends I2CDeviceController {
     JsonObject status = new JsonObject();
     status.addProperty("type", "string");
     JsonArray calibrationValues = new JsonArray();
-    for (io.mapsmessaging.devices.i2c.devices.sensors.bno055.values.CalibrationStatus value :
-        io.mapsmessaging.devices.i2c.devices.sensors.bno055.values.CalibrationStatus.values()) {
+    for (io.mapsmessaging.devices.i2c.devices.sensors.bno055.values.CalibrationStatus value : io.mapsmessaging.devices.i2c.devices.sensors.bno055.values.CalibrationStatus.values()) {
       calibrationValues.add(value.name());
     }
     status.add("enum", calibrationValues);
-    for (String component : new String[] {SCHEMA_ACCELEROMETER, SCHEMA_MAGNETOMETER, "system", SCHEMA_GYROSCOPE}) {
+    for (String component : new String[]{SCHEMA_ACCELEROMETER, SCHEMA_MAGNETOMETER, "system", SCHEMA_GYROSCOPE}) {
       calibrationProperties.add(component, status.deepCopy());
     }
     calibration.add(SCHEMA_PROPERTIES, calibrationProperties);
@@ -179,7 +178,7 @@ public class BNO055Controller extends I2CDeviceController {
     versionProperties.add("software", software);
     JsonObject revision = new JsonObject();
     revision.addProperty("type", "integer");
-    for (String component : new String[] {"bootloader", SCHEMA_ACCELEROMETER, SCHEMA_MAGNETOMETER, SCHEMA_GYROSCOPE}) {
+    for (String component : new String[]{"bootloader", SCHEMA_ACCELEROMETER, SCHEMA_MAGNETOMETER, SCHEMA_GYROSCOPE}) {
       versionProperties.add(component, revision.deepCopy());
     }
     version.add(SCHEMA_PROPERTIES, versionProperties);

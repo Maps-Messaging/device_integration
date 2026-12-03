@@ -35,13 +35,12 @@ import java.util.List;
 @Getter
 public class Mcp3y0xDevice extends SpiDevice implements Sensor {
 
+  @Getter
+  protected static final int dutyCycle = 100000;
   // SPI device
   protected final int channels;
   @Getter
   protected final int bits;
-  @Getter
-  protected static final int dutyCycle = 100000;
-
   protected final String name;
   @Getter
   private final List<SensorReading<?>> readings;
@@ -62,16 +61,7 @@ public class Mcp3y0xDevice extends SpiDevice implements Sensor {
     int max = (1 << bits) - 1;
 
     for (short x = 0; x < channels; x++) {
-      readings.add(new IntegerSensorReading(
-          "channel_" + x,
-          "digital",
-          "Raw digital reading from MCP3 ADC channel " + x,
-          0,
-          true,
-          0,
-          max,
-          new ReadFromChannel(x)
-      ));
+      readings.add(new IntegerSensorReading("channel_" + x, "digital", "Raw digital reading from MCP3 ADC channel " + x, 0, true, 0, max, new ReadFromChannel(x)));
     }
   }
 
@@ -99,8 +89,7 @@ public class Mcp3y0xDevice extends SpiDevice implements Sensor {
       commandByte = (byte) ((channel & 0x03) << 6);
     }
     // create a data buffer and initialize a conversion request payload
-    byte[] data = {
-        startByte,           // first byte, start bit and resolution-specific controls
+    byte[] data = {startByte,           // first byte, start bit and resolution-specific controls
         commandByte,          // second byte transmitted -> (SGL/DIF = 1, D2=D1=D0=0)
         (byte) 0b00000000     // third byte transmitted....don't care
     };

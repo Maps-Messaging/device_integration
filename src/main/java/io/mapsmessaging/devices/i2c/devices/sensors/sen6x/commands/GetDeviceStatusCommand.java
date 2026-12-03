@@ -45,8 +45,7 @@ public class GetDeviceStatusCommand implements Sen6xCommand<Sen6xStatus> {
       if (data.length != 4) {
         throw new IOException("Incomplete SEN6x device-status response");
       }
-      int status = ((data[0] & 0xFF) << 24) | ((data[1] & 0xFF) << 16)
-          | ((data[2] & 0xFF) << 8) | (data[3] & 0xFF);
+      int status = ((data[0] & 0xFF) << 24) | ((data[1] & 0xFF) << 16) | ((data[2] & 0xFF) << 8) | (data[3] & 0xFF);
       sen6xstatus = new Sen6xStatus(status);
       nextQuery = System.currentTimeMillis() + 1000;
     }

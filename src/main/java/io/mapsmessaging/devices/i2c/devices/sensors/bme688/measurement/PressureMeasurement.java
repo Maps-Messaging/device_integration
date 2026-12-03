@@ -32,9 +32,7 @@ public class PressureMeasurement implements Measurement {
   private final PressureCalibrationData pressureCalibrationData;
   private final TemperatureCalibrationData temperatureCalibrationData;
 
-  public PressureMeasurement(BME688Sensor sensor,
-                             int index,
-                             CalibrationData calibrationData) {
+  public PressureMeasurement(BME688Sensor sensor, int index, CalibrationData calibrationData) {
     pressureMeasurementRegister = new LargeValueRegister(sensor, PRESSURE_ADDRESSES[index], "pres_adc_" + index);
     this.pressureCalibrationData = calibrationData.getPressureCalibrationData();
     this.temperatureCalibrationData = calibrationData.getTemperatureCalibrationData();
@@ -61,8 +59,7 @@ public class PressureMeasurement implements Measurement {
     var2 += (var1 * parP5) << 1;
     var2 = (var2 >> 2) + (parP4 << 16);
     int temperatureDelta = var1;
-    var1 = (((((temperatureDelta >> 2) * (temperatureDelta >> 2)) >> 13) * (parP3 << 5)) >> 3)
-        + ((parP2 * temperatureDelta) >> 1);
+    var1 = (((((temperatureDelta >> 2) * (temperatureDelta >> 2)) >> 13) * (parP3 << 5)) >> 3) + ((parP2 * temperatureDelta) >> 1);
     var1 >>= 18;
     var1 = ((32768 + var1) * parP1) >> 15;
     if (var1 == 0) {

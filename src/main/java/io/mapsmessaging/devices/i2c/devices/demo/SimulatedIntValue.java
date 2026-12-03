@@ -22,11 +22,11 @@ package io.mapsmessaging.devices.i2c.devices.demo;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class SimulatedIntValue {
-  private int current;
-  private int target;
   private final int min;
   private final int max;
   private final int step;
+  private int current;
+  private int target;
 
   public SimulatedIntValue(int min, int max, int initial, int step) {
     this.min = min;

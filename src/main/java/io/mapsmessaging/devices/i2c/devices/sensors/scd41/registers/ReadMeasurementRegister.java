@@ -24,8 +24,8 @@ import io.mapsmessaging.devices.i2c.devices.sensors.scd41.functions.ReadMeasurem
 
 public class ReadMeasurementRegister extends RequestRegister {
 
-  private long lastRead;
   private final DataReadyRegister dataReadyRegister;
+  private long lastRead;
   private boolean available;
 
   public ReadMeasurementRegister(I2CDevice sensor) {

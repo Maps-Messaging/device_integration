@@ -31,6 +31,10 @@ public class QuadAlphaNumericController extends HT16K33Controller {
   public QuadAlphaNumericController() {
   }
 
+  public QuadAlphaNumericController(AddressableDevice device) throws IOException {
+    super(new QuadAlphaNumeric(device), device);
+  }
+
   @Override
   public String getName() {
     return "Quad AlphaNumeric LED";
@@ -39,10 +43,6 @@ public class QuadAlphaNumericController extends HT16K33Controller {
   @Override
   public String getDescription() {
     return "Quad AlphaNumeric LED";
-  }
-
-  public QuadAlphaNumericController(AddressableDevice device) throws IOException {
-    super(new QuadAlphaNumeric(device), device);
   }
 
   public I2CDeviceController mount(AddressableDevice device) throws IOException {

@@ -46,8 +46,7 @@ public class RegisterDataDeserializer extends StdDeserializer<RegisterData> {
   }
 
   @Override
-  public RegisterData deserializeWithType(JsonParser jp, DeserializationContext ctxt,
-                                          TypeDeserializer typeDeserializer) throws IOException {
+  public RegisterData deserializeWithType(JsonParser jp, DeserializationContext ctxt, TypeDeserializer typeDeserializer) throws IOException {
     JsonNode node = jp.getCodec().readTree(jp);
     return deserialize(node);
   }

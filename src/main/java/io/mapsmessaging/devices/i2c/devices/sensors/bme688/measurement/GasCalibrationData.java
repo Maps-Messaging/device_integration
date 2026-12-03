@@ -59,9 +59,7 @@ public class GasCalibrationData {
     var3 = (parG3 / 1024.0);
     var4 = (var1 * (1.0 + (var2 * desiredTemp)));
     var5 = (var4 + (var3 * ambientTemp));
-    resHeat = (int) (3.4 *
-        ((var5 * (4.0 / (4 + heatRange)) *
-            (1.0 / (1 + (heatVal * 0.002)))) - 25));
+    resHeat = (int) (3.4 * ((var5 * (4.0 / (4 + heatRange)) * (1.0 / (1 + (heatVal * 0.002)))) - 25));
 
     return resHeat;
   }

@@ -24,19 +24,7 @@ import lombok.Getter;
 @Getter
 public enum SensorType {
 
-  NH3(0x2, "Ammonia", "SEN0469", new MeasurementSpec(0, 100, "ppm", 0, 150, 10), new NH3Module(), "NH₃"),
-  H2S(0x3, "Hydrogen Sulfide", "SEN0467", new MeasurementSpec(0, 100, "ppm", 0, 30, 10), new H2SModule(), "H₂S"),
-  CO(0x4, "Carbon Monoxide", "SEN0466", new MeasurementSpec(0, 1000, "ppm", 0, 30, 50), new COModule(), "CO"),
-  O2(0x5, "Oxygen", "SEN0465", new MeasurementSpec(0, 25, "%Vol", 1, 15, 195), new O2Module(), "O₂"),
-  H2(0x6, "Hydrogen", "SEN0473", new MeasurementSpec(0, 1000, "ppm", 0, 120, 50), new H2Module(), "H₂"),
-  O3(0x2A, "Ozone", "SEN0472", new MeasurementSpec(0, 10, "ppm", 1, 120, 50), new O3Module(), "O₃"),
-  SO2(0x2B, "Sulfur Dioxide", "SEN0470", new MeasurementSpec(0, 20, "ppm", 1, 30, 100), new SO2Module(), "SO₂"),
-  NO2(0x2C, "Nitrogen Dioxide", "SEN0471", new MeasurementSpec(0, 20, "ppm", 1, 30, 50), new NO2Module(), "NO₂"),
-  HCL(0x2E, "Hydrogen Chloride", "SEN0474", new MeasurementSpec(0, 10, "ppm", 1, 60, 50), new HCLModule(), "HCl"),
-  Cl2(0x31, "Chlorine", "SEN0468", new MeasurementSpec(0, 20, "ppm", 1, 60, 50), new Cl2Module(), "Cl₂"),
-  HF(0x33, "Hydrogen Fluoride", "SEN0475", new MeasurementSpec(0, 10, "ppm", 1, 60, 30), new HFModule(), "HF"),
-  PH3(0x45, "Phosphine", "SEN0476", new MeasurementSpec(0, 1000, "ppm", 1, 30, 50), new PH3Module(), "PH₃"),
-  UNKNOWN(0x0, Labels.UNKNOWN, Labels.UNKNOWN, new MeasurementSpec(0, 0, "", 0, 0, 0), null, Labels.UNKNOWN);
+  NH3(0x2, "Ammonia", "SEN0469", new MeasurementSpec(0, 100, "ppm", 0, 150, 10), new NH3Module(), "NH₃"), H2S(0x3, "Hydrogen Sulfide", "SEN0467", new MeasurementSpec(0, 100, "ppm", 0, 30, 10), new H2SModule(), "H₂S"), CO(0x4, "Carbon Monoxide", "SEN0466", new MeasurementSpec(0, 1000, "ppm", 0, 30, 50), new COModule(), "CO"), O2(0x5, "Oxygen", "SEN0465", new MeasurementSpec(0, 25, "%Vol", 1, 15, 195), new O2Module(), "O₂"), H2(0x6, "Hydrogen", "SEN0473", new MeasurementSpec(0, 1000, "ppm", 0, 120, 50), new H2Module(), "H₂"), O3(0x2A, "Ozone", "SEN0472", new MeasurementSpec(0, 10, "ppm", 1, 120, 50), new O3Module(), "O₃"), SO2(0x2B, "Sulfur Dioxide", "SEN0470", new MeasurementSpec(0, 20, "ppm", 1, 30, 100), new SO2Module(), "SO₂"), NO2(0x2C, "Nitrogen Dioxide", "SEN0471", new MeasurementSpec(0, 20, "ppm", 1, 30, 50), new NO2Module(), "NO₂"), HCL(0x2E, "Hydrogen Chloride", "SEN0474", new MeasurementSpec(0, 10, "ppm", 1, 60, 50), new HCLModule(), "HCl"), Cl2(0x31, "Chlorine", "SEN0468", new MeasurementSpec(0, 20, "ppm", 1, 60, 50), new Cl2Module(), "Cl₂"), HF(0x33, "Hydrogen Fluoride", "SEN0475", new MeasurementSpec(0, 10, "ppm", 1, 60, 30), new HFModule(), "HF"), PH3(0x45, "Phosphine", "SEN0476", new MeasurementSpec(0, 1000, "ppm", 1, 30, 50), new PH3Module(), "PH₃"), UNKNOWN(0x0, Labels.UNKNOWN, Labels.UNKNOWN, new MeasurementSpec(0, 0, "", 0, 0, 0), null, Labels.UNKNOWN);
 
   @Getter
   final String name;
@@ -66,19 +54,7 @@ public enum SensorType {
 
   private final String gasType;
 
-  private record MeasurementSpec(int minimum, int maximum, String units,
-                                 int resolution, int responseTime, int threshold) { }
-
-  private static final class Labels {
-    private static final String UNKNOWN = "Unknown";
-
-    private Labels() {
-      // Constants shared by enum initializers.
-    }
-  }
-
-  SensorType(int type, String name, String sku, MeasurementSpec measurement,
-             SensorModule sensorModule, String gasType) {
+  SensorType(int type, String name, String sku, MeasurementSpec measurement, SensorModule sensorModule, String gasType) {
     this.type = type;
     this.name = name;
     this.sku = sku;
@@ -92,7 +68,6 @@ public enum SensorType {
     this.gasType = gasType;
   }
 
-
   public static SensorType getByType(int type) {
     for (SensorType module : SensorType.values()) {
       if (module.type == type) {
@@ -100,6 +75,17 @@ public enum SensorType {
       }
     }
     return null;
+  }
+
+  private record MeasurementSpec(int minimum, int maximum, String units, int resolution, int responseTime, int threshold) {
+  }
+
+  private static final class Labels {
+    private static final String UNKNOWN = "Unknown";
+
+    private Labels() {
+      // Constants shared by enum initializers.
+    }
   }
 
 }

@@ -36,17 +36,7 @@ public abstract class AbstractMeasurementCommand {
   private final int precision;
 
   @SuppressWarnings("java:S107") // yes it exceeds the 7 but is required
-  protected AbstractMeasurementCommand(
-      Sen6xMeasurementManager manager,
-      String name,
-      String unit,
-      String description,
-      float example,
-      boolean readOnly,
-      float min,
-      float max,
-      int precision
-  ) {
+  protected AbstractMeasurementCommand(Sen6xMeasurementManager manager, String name, String unit, String description, float example, boolean readOnly, float min, float max, int precision) {
     this.manager = manager;
     this.name = name;
     this.unit = unit;
@@ -61,22 +51,12 @@ public abstract class AbstractMeasurementCommand {
   public abstract float getValue() throws IOException;
 
   public FloatSensorReading asSensorReading() {
-    return new FloatSensorReading(
-        name,
-        unit,
-        description,
-        example,
-        readOnly,
-        min,
-        max,
-        precision,
-        () -> {
-          float value = getValue();
-          if (!Float.isFinite(value)) {
-            throw new IOException("SEN6x measurement unavailable: " + name);
-          }
-          return value;
-        }
-    );
+    return new FloatSensorReading(name, unit, description, example, readOnly, min, max, precision, () -> {
+      float value = getValue();
+      if (!Float.isFinite(value)) {
+        throw new IOException("SEN6x measurement unavailable: " + name);
+      }
+      return value;
+    });
   }
 }

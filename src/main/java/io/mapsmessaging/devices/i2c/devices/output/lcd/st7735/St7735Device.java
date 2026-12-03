@@ -76,19 +76,19 @@ public class St7735Device extends I2CDevice implements Output, Storage, Resetabl
     reset();
   }
 
-  public void lcdSetAddressWindow(int x0, int y0, int x1, int y1)  {
+  public void lcdSetAddressWindow(int x0, int y0, int x1, int y1) {
     i2cWriteCommand(X_COORDINATE_REG, x0 + ST7735_XSTART, x1 + ST7735_XSTART);
     i2cWriteCommand(Y_COORDINATE_REG, y0 + ST7735_YSTART, y1 + ST7735_YSTART);
     i2cWriteCommand(CHAR_DATA_REG, 0x00, 0x00);
     i2cWriteCommand(SYNC_REG, 0x00, 0x01);
   }
 
-  public void lcdWriteChar(int x, int y, char ch, FontDef font, int color, int bgcolor)  {
+  public void lcdWriteChar(int x, int y, char ch, FontDef font, int color, int bgcolor) {
     char printable = ch >= 32 && ch <= 126 ? ch : '?';
-    lcdSetAddressWindow(x, y, x + font.getWidth() - 1, y + font.getHeight() - 1);
-    for (int i = 0; i < font.getHeight(); i++) {
-      int b = font.getData()[(printable - 32) * font.getHeight() + i];
-      for (int j = 0; j < font.getWidth(); j++) {
+    lcdSetAddressWindow(x, y, x + font.width() - 1, y + font.height() - 1);
+    for (int i = 0; i < font.height(); i++) {
+      int b = font.data()[(printable - 32) * font.height() + i];
+      for (int j = 0; j < font.width(); j++) {
         if (((b << j) & 0x8000) != 0) {
           i2cWriteData(color >> 8, color & 0xFF);
         } else {
@@ -100,26 +100,29 @@ public class St7735Device extends I2CDevice implements Output, Storage, Resetabl
 
   public void lcdWriteString(int x, int y, String str, FontDef font, int color, int bgcolor) {
     for (char ch : str.toCharArray()) {
-      if (x + font.getWidth() > ST7735_WIDTH) {
+      if (x + font.width() > ST7735_WIDTH) {
         x = 0;
-        y += font.getHeight();
-        if (y + font.getHeight() > ST7735_HEIGHT) {
+        y += font.height();
+        if (y + font.height() > ST7735_HEIGHT) {
           break;
         }
       }
       lcdWriteChar(x, y, ch, font, color, bgcolor);
       i2cWriteCommand(SYNC_REG, 0x00, 0x01);
-      x += font.getWidth();
+      x += font.width();
     }
   }
 
-  public void lcdFillRectangle(int x, int y, int w, int h, int color)  {
+  public void lcdFillRectangle(int x, int y, int w, int h, int color) {
     if (x < 0 || y < 0 || w < 0 || h < 0) {
       throw new IllegalArgumentException("ST7735 rectangle coordinates and size must not be negative");
     }
-    if (w == 0 || h == 0 || x >= ST7735_WIDTH || y >= ST7735_HEIGHT) return;
-    if (x + w - 1 >= ST7735_WIDTH) w = ST7735_WIDTH - x;
-    if (y + h - 1 >= ST7735_HEIGHT) h = ST7735_HEIGHT - y;
+    if (w == 0 || h == 0 || x >= ST7735_WIDTH || y >= ST7735_HEIGHT)
+      return;
+    if (x + w - 1 >= ST7735_WIDTH)
+      w = ST7735_WIDTH - x;
+    if (y + h - 1 >= ST7735_HEIGHT)
+      h = ST7735_HEIGHT - y;
 
     lcdSetAddressWindow(x, y, x + w - 1, y + h - 1);
 
@@ -138,9 +141,8 @@ public class St7735Device extends I2CDevice implements Output, Storage, Resetabl
     i2cWriteCommand(SYNC_REG, 0x00, 0x01);
   }
 
-  public void lcdDrawImage(int x, int y, int w, int h, byte[] data)  {
-    if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + (long) w > ST7735_WIDTH || y + (long) h > ST7735_HEIGHT
-        || data == null || data.length != (long) w * h * 2) {
+  public void lcdDrawImage(int x, int y, int w, int h, byte[] data) {
+    if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + (long) w > ST7735_WIDTH || y + (long) h > ST7735_HEIGHT || data == null || data.length != (long) w * h * 2) {
       throw new IllegalArgumentException("ST7735 image dimensions or data are invalid");
     }
     lcdSetAddressWindow(x, y, x + w - 1, y + h - 1);
@@ -178,7 +180,8 @@ public class St7735Device extends I2CDevice implements Output, Storage, Resetabl
 
   public void lcdDisplayPercentage(int val, int color) {
     val += 10;
-    if (val >= 100) val = 100;
+    if (val >= 100)
+      val = 100;
     val /= 10;
 
     int xCoordinate = 30;
@@ -192,14 +195,14 @@ public class St7735Device extends I2CDevice implements Output, Storage, Resetabl
     }
   }
 
-  public void lcdDisplayValue(String name, int value)  {
+  public void lcdDisplayValue(String name, int value) {
     lcdFillScreen(ST7735_BLACK);
     lcdFillRectangle(0, 20, ST7735_WIDTH, 5, ST7735_BLUE);
     lcdWriteString(0, 0, name + value + "%", Fonts.FONT_8X16, ST7735_WHITE, ST7735_BLACK);
     lcdDisplayPercentage(value, ST7735_GREEN);
   }
 
-  public void lcdDisplayPercentage(String name, int val, int max)  {
+  public void lcdDisplayPercentage(String name, int val, int max) {
     int usedDiskPercentage = (int) ((float) val / max * 100);
     lcdFillRectangle(0, 35, ST7735_WIDTH, 20, ST7735_BLACK);
     lcdWriteString(30, 35, name + usedDiskPercentage + "%", Fonts.FONT_11X18, ST7735_WHITE, ST7735_BLACK);

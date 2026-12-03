@@ -20,8 +20,7 @@
 package io.mapsmessaging.devices.i2c.devices.sensors.bme688.values;
 
 public enum HeaterControl {
-  ENABLE(0),
-  DISABLE(1);
+  ENABLE(0), DISABLE(1);
 
   private final int value;
 

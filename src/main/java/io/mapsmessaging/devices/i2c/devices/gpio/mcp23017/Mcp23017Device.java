@@ -69,14 +69,7 @@ public class Mcp23017Device extends I2CDevice implements Sensor, Resetable, Gpio
 
     for (int pin = 0; pin < 16; pin++) {
       final int p = pin;
-      sensorReadings.add(new BooleanSensorReading(
-          "gpio_" + p,
-          "",
-          "Pin " + p + " digital state (0=Low, 1=High)",
-          true,
-          true,
-          () -> isSet(p)
-      ));
+      sensorReadings.add(new BooleanSensorReading("gpio_" + p, "", "Pin " + p + " digital state (0=Low, 1=High)", true, true, () -> isSet(p)));
     }
 
     this.readings = sensorReadings;

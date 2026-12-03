@@ -20,12 +20,7 @@
 package io.mapsmessaging.devices.gpio;
 
 import com.pi4j.context.Context;
-import com.pi4j.io.gpio.digital.DigitalInput;
-import com.pi4j.io.gpio.digital.DigitalInputConfig;
-import com.pi4j.io.gpio.digital.DigitalInputProvider;
-import com.pi4j.io.gpio.digital.DigitalOutput;
-import com.pi4j.io.gpio.digital.DigitalOutputConfig;
-import com.pi4j.io.gpio.digital.DigitalOutputProvider;
+import com.pi4j.io.gpio.digital.*;
 import io.mapsmessaging.devices.gpio.pin.BaseDigitalInput;
 import io.mapsmessaging.devices.gpio.pin.BaseDigitalOutput;
 import io.mapsmessaging.devices.gpio.pin.Pi4JDigitalInput;
@@ -49,17 +44,13 @@ public class Pi4JPinManagement extends PinManagement {
 
   @Override
   public BaseDigitalOutput allocateOutPin(Map<String, String> properties) {
-    DigitalOutputConfig config = DigitalOutput.newConfigBuilder(pi4j)
-        .load(pinProperties(properties))
-        .build();
+    DigitalOutputConfig config = DigitalOutput.newConfigBuilder(pi4j).load(pinProperties(properties)).build();
     return new Pi4JDigitalOutput(outputProvider.create(config));
   }
 
   @Override
   public BaseDigitalInput allocateInPin(Map<String, String> properties) {
-    DigitalInputConfig config = DigitalInput.newConfigBuilder(pi4j)
-        .load(pinProperties(properties))
-        .build();
+    DigitalInputConfig config = DigitalInput.newConfigBuilder(pi4j).load(pinProperties(properties)).build();
     return new Pi4JDigitalInput(inputProvider.create(config));
   }
 

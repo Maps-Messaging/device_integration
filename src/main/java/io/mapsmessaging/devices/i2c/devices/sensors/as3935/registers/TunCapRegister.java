@@ -101,6 +101,7 @@ public class TunCapRegister extends SingleByteRegister {
     }
     return false;
   }
+
   private void refresh() {
     try {
       reload();

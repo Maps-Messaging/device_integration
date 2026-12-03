@@ -26,7 +26,10 @@ import io.mapsmessaging.devices.deviceinterfaces.Sensor;
 import io.mapsmessaging.devices.i2c.I2CDevice;
 import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.commands.*;
 import io.mapsmessaging.devices.impl.AddressableDevice;
-import io.mapsmessaging.devices.sensorreadings.*;
+import io.mapsmessaging.devices.sensorreadings.GroupSensorReading;
+import io.mapsmessaging.devices.sensorreadings.OptionalBooleanSensorReading;
+import io.mapsmessaging.devices.sensorreadings.SensorReading;
+import io.mapsmessaging.devices.sensorreadings.StringSensorReading;
 import io.mapsmessaging.logging.LoggerFactory;
 import lombok.Getter;
 
@@ -41,8 +44,8 @@ import java.util.concurrent.TimeUnit;
 @Getter
 public abstract class Sen6xSensor extends I2CDevice implements Sensor, Resetable, PowerManagement {
 
+  private static final Map<String, EnumSet<Sen6xSensorType>> SENSOR_SUPPORT_MAP = Map.of("SEN68", EnumSet.of(Sen6xSensorType.HCHO, Sen6xSensorType.HUMIDITY, Sen6xSensorType.TEMP, Sen6xSensorType.VOC, Sen6xSensorType.NOX, Sen6xSensorType.PM1, Sen6xSensorType.PM2_5, Sen6xSensorType.PM4, Sen6xSensorType.PM10), "SEN66", EnumSet.of(Sen6xSensorType.CO2, Sen6xSensorType.HUMIDITY, Sen6xSensorType.TEMP, Sen6xSensorType.VOC, Sen6xSensorType.NOX, Sen6xSensorType.PM1, Sen6xSensorType.PM2_5, Sen6xSensorType.PM4, Sen6xSensorType.PM10), "SEN65", EnumSet.of(Sen6xSensorType.HUMIDITY, Sen6xSensorType.TEMP, Sen6xSensorType.VOC, Sen6xSensorType.NOX, Sen6xSensorType.PM1, Sen6xSensorType.PM2_5, Sen6xSensorType.PM4, Sen6xSensorType.PM10), "SEN63C", EnumSet.of(Sen6xSensorType.CO2, Sen6xSensorType.HUMIDITY, Sen6xSensorType.TEMP, Sen6xSensorType.PM1, Sen6xSensorType.PM2_5, Sen6xSensorType.PM4, Sen6xSensorType.PM10));
   private final Sen6xCommandHelper helper;
-
   private final GetProductNameCommand getProductNameCommand;
   private final GetSerialNumberCommand getSerialNumberCommand;
   private final StartMeasurementCommand startMeasurementCommand;
@@ -62,6 +65,7 @@ public abstract class Sen6xSensor extends I2CDevice implements Sensor, Resetable
   private long measurementStartedNanos;
   private long restartAllowedNanos;
 
+
   protected Sen6xSensor(AddressableDevice device) {
     super(device, LoggerFactory.getLogger(Sen6xSensor.class));
     helper = new Sen6xCommandHelper(device);
@@ -76,23 +80,9 @@ public abstract class Sen6xSensor extends I2CDevice implements Sensor, Resetable
     clearDeviceStateCommand = new ClearDeviceStateCommand(helper);
 
     productName = getProductNameCommand.get();
-    StringSensorReading productNameReading = new StringSensorReading(
-        "Product Name",
-        "",
-        "Product Name",
-        "SEN66",
-        true,
-        getProductNameCommand
-    );
+    StringSensorReading productNameReading = new StringSensorReading("Product Name", "", "Product Name", "SEN66", true, getProductNameCommand);
 
-    StringSensorReading serialNumberReading = new StringSensorReading(
-        "Serial Number",
-        "",
-        "Product Serial Number",
-        "12345678901234567890123456789012",
-        true,
-        getSerialNumberCommand
-    );
+    StringSensorReading serialNumberReading = new StringSensorReading("Serial Number", "", "Product Serial Number", "12345678901234567890123456789012", true, getSerialNumberCommand);
     List<SensorReading<?>> tmp = new ArrayList<>();
     tmp.add(productNameReading);
     tmp.add(serialNumberReading);
@@ -100,13 +90,7 @@ public abstract class Sen6xSensor extends I2CDevice implements Sensor, Resetable
     /*
     String name, String unit, String description, Void example, boolean readOnly, ReadingSupplier<Void> valueSupplier
      */
-    GroupSensorReading groupSensorReading = new GroupSensorReading(
-        "status",
-        "",
-        "Device Status Flags",
-        null,
-        true,
-        null);
+    GroupSensorReading groupSensorReading = new GroupSensorReading("status", "", "Device Status Flags", null, true, null);
 
     groupSensorReading.getGroupList().addAll(buildStatusReadings(new Sen6xStatusSupplier(getDeviceStatusCommand)));
     tmp.add(groupSensorReading);
@@ -124,20 +108,14 @@ public abstract class Sen6xSensor extends I2CDevice implements Sensor, Resetable
     }
   }
 
-
   public static boolean detect(AddressableDevice device) {
     String res = getModel(device);
-    return (
-        res.equalsIgnoreCase("sen63c")||
-        res.equalsIgnoreCase("sen65")||
-        res.equalsIgnoreCase("sen66") ||
-        res.equalsIgnoreCase("sen68")
-    );
+    return (res.equalsIgnoreCase("sen63c") || res.equalsIgnoreCase("sen65") || res.equalsIgnoreCase("sen66") || res.equalsIgnoreCase("sen68"));
   }
 
-  public static String getModel(AddressableDevice device){
+  public static String getModel(AddressableDevice device) {
     GetProductNameCommand request = new GetProductNameCommand(new Sen6xCommandHelper(device));
-    return  request.get();
+    return request.get();
   }
 
   @Override
@@ -213,7 +191,6 @@ public abstract class Sen6xSensor extends I2CDevice implements Sensor, Resetable
     reset();
   }
 
-
   @Override
   public DeviceType getType() {
     return DeviceType.SENSOR;
@@ -258,7 +235,7 @@ public abstract class Sen6xSensor extends I2CDevice implements Sensor, Resetable
     }
   }
 
-  public String getFirmwareVersion()  {
+  public String getFirmwareVersion() {
     return getFirmwareVersionCommand.get();
   }
 
@@ -304,23 +281,7 @@ public abstract class Sen6xSensor extends I2CDevice implements Sensor, Resetable
     return tempReadings;
   }
 
-  private static final Map<String, EnumSet<Sen6xSensorType>> SENSOR_SUPPORT_MAP = Map.of(
-      "SEN68", EnumSet.of(Sen6xSensorType.HCHO, Sen6xSensorType.HUMIDITY, Sen6xSensorType.TEMP, Sen6xSensorType.VOC, Sen6xSensorType.NOX, Sen6xSensorType.PM1, Sen6xSensorType.PM2_5, Sen6xSensorType.PM4, Sen6xSensorType.PM10),
-      "SEN66", EnumSet.of(Sen6xSensorType.CO2, Sen6xSensorType.HUMIDITY, Sen6xSensorType.TEMP, Sen6xSensorType.VOC, Sen6xSensorType.NOX, Sen6xSensorType.PM1, Sen6xSensorType.PM2_5, Sen6xSensorType.PM4, Sen6xSensorType.PM10),
-      "SEN65", EnumSet.of(Sen6xSensorType.HUMIDITY, Sen6xSensorType.TEMP, Sen6xSensorType.VOC, Sen6xSensorType.NOX, Sen6xSensorType.PM1, Sen6xSensorType.PM2_5, Sen6xSensorType.PM4, Sen6xSensorType.PM10),
-      "SEN63C", EnumSet.of(Sen6xSensorType.CO2, Sen6xSensorType.HUMIDITY, Sen6xSensorType.TEMP, Sen6xSensorType.PM1, Sen6xSensorType.PM2_5, Sen6xSensorType.PM4, Sen6xSensorType.PM10)
-  );
-
   private List<OptionalBooleanSensorReading> buildStatusReadings(Sen6xStatusSupplier supplier) {
-    return List.of(
-        new OptionalBooleanSensorReading("Fan Error", "Fan failure detected", "Fan", false, true, supplier::isFanError),
-        new OptionalBooleanSensorReading("RHT Error", "Humidity/Temperature sensor error", "RHT", false, true, supplier::isRhtError),
-        new OptionalBooleanSensorReading("Gas Error", "Gas sensor failure", "Gas", false, true, (ReadingSupplier<Boolean>) supplier::isGasError),
-        new OptionalBooleanSensorReading("CO₂-2 Error", "CO₂ sensor 2 failure", "CO₂-2", false, true, (ReadingSupplier<Boolean>) supplier::isCo2_2Error),
-        new OptionalBooleanSensorReading("HCHO Error", "Formaldehyde sensor error", "HCHO", false, true, (ReadingSupplier<Boolean>) supplier::isHchoError),
-        new OptionalBooleanSensorReading("PM Error", "Particulate Matter sensor error", "PM", false, true, (ReadingSupplier<Boolean>) supplier::isPmError),
-        new OptionalBooleanSensorReading("CO₂-1 Error", "CO₂ sensor 1 failure", "CO₂-1", false, true, (ReadingSupplier<Boolean>) supplier::isCo2_1Error),
-        new OptionalBooleanSensorReading("Speed Warning", "Fan speed abnormal", "Fan", false, true, (ReadingSupplier<Boolean>) supplier::isSpeedWarning)
-    );
+    return List.of(new OptionalBooleanSensorReading("Fan Error", "Fan failure detected", "Fan", false, true, supplier::isFanError), new OptionalBooleanSensorReading("RHT Error", "Humidity/Temperature sensor error", "RHT", false, true, supplier::isRhtError), new OptionalBooleanSensorReading("Gas Error", "Gas sensor failure", "Gas", false, true, supplier::isGasError), new OptionalBooleanSensorReading("CO₂-2 Error", "CO₂ sensor 2 failure", "CO₂-2", false, true, supplier::isCo2_2Error), new OptionalBooleanSensorReading("HCHO Error", "Formaldehyde sensor error", "HCHO", false, true, supplier::isHchoError), new OptionalBooleanSensorReading("PM Error", "Particulate Matter sensor error", "PM", false, true, supplier::isPmError), new OptionalBooleanSensorReading("CO₂-1 Error", "CO₂ sensor 1 failure", "CO₂-1", false, true, supplier::isCo2_1Error), new OptionalBooleanSensorReading("Speed Warning", "Fan speed abnormal", "Fan", false, true, supplier::isSpeedWarning));
   }
 }

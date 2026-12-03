@@ -36,7 +36,7 @@ public class GetProductNameCommand implements Sen6xCommand<String>, ReadingSuppl
     this.helper = helper;
   }
 
-  public String get(){
+  public String get() {
     try {
       return execute();
     } catch (IOException e) {

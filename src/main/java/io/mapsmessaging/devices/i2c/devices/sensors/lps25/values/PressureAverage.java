@@ -23,10 +23,7 @@ import lombok.Getter;
 
 @Getter
 public enum PressureAverage {
-  AVERAGE_8(0b00),
-  AVERAGE_32(0b01),
-  AVERAGE_128(0b10),
-  AVERAGE_512(0b11);
+  AVERAGE_8(0b00), AVERAGE_32(0b01), AVERAGE_128(0b10), AVERAGE_512(0b11);
 
   private final int mask;
 

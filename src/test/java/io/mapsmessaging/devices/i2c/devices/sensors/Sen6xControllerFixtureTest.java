@@ -84,10 +84,10 @@ class Sen6xControllerFixtureTest {
     ScriptedI2CDevice bus = new ScriptedI2CDevice(0x6b, frame(0), frame(1),
         frame(100, 250, 400, 1000, 5000, 4000, 1234, 567, 900), frame(0));
     var manager = new Sen66MeasurementManager(Sen6xProtocolTest.helper(bus));
-    assertTrue(Float.isNaN(manager.getMeasurementBlock().getCo2ppm()));
-    assertEquals(900f, manager.getMeasurementBlock().getCo2ppm());
+    assertTrue(Float.isNaN(manager.getMeasurementBlock().co2ppm()));
+    assertEquals(900f, manager.getMeasurementBlock().co2ppm());
     manager.invalidate();
-    assertTrue(Float.isNaN(manager.getMeasurementBlock().getCo2ppm()));
+    assertTrue(Float.isNaN(manager.getMeasurementBlock().co2ppm()));
     assertEquals(1, bus.writes().stream().filter(b -> Arrays.equals(b, new byte[] {3, 0})).count());
   }
 

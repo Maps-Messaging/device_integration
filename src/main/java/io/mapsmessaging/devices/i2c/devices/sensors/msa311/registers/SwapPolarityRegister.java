@@ -88,11 +88,6 @@ public class SwapPolarityRegister extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new SwapPolarityData(
-        isXPolaritySwapped(),
-        isYPolaritySwapped(),
-        isZPolaritySwapped(),
-        isX_YSwapped()
-    );
+    return new SwapPolarityData(isXPolaritySwapped(), isYPolaritySwapped(), isZPolaritySwapped(), isX_YSwapped());
   }
 }

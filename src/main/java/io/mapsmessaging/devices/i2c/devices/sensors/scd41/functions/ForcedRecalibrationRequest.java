@@ -33,10 +33,7 @@ public class ForcedRecalibrationRequest extends Request {
       throw new IllegalArgumentException("SCD41 reference CO2 must be between 1 and 65535 ppm");
     }
     byte[] command = getCommand();
-    byte[] payload = {
-        command[0], command[1],
-        (byte) (referencePpm >>> 8), (byte) referencePpm, 0
-    };
+    byte[] payload = {command[0], command[1], (byte) (referencePpm >>> 8), (byte) referencePpm, 0};
     payload[4] = generateCrc(payload, 2);
     byte[] response = sendAndWaitForResponse(payload);
     if (generateCrc(response, 0) != response[2]) {

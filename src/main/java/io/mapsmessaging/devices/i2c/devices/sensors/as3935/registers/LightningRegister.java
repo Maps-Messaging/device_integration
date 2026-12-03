@@ -94,6 +94,7 @@ public class LightningRegister extends SingleByteRegister {
     }
     return false;
   }
+
   private void refresh() {
     try {
       reload();

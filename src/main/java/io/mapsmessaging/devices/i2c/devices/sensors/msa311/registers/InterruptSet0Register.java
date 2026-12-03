@@ -95,14 +95,7 @@ public class InterruptSet0Register extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new InterruptSet0Data(
-        isOrientInterruptEnabled(),
-        isSingleTapInterruptEnabled(),
-        isDoubleTapInterruptEnabled(),
-        isActiveInterruptEnabledZ(),
-        isActiveInterruptEnabledY(),
-        isActiveInterruptEnabledX()
-    );
+    return new InterruptSet0Data(isOrientInterruptEnabled(), isSingleTapInterruptEnabled(), isDoubleTapInterruptEnabled(), isActiveInterruptEnabledZ(), isActiveInterruptEnabledY(), isActiveInterruptEnabledX());
   }
 
   @Override

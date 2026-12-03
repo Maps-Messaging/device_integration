@@ -23,10 +23,7 @@ import lombok.Getter;
 
 @Getter
 public enum InterruptReason {
-  NONE(0b0000, "None"),
-  NT_NH(0b0001, "Noise level too high"),
-  INT_D(0b0100, "Disturber detected"),
-  INT_L(0b1000, "Lightning interrupt");
+  NONE(0b0000, "None"), NT_NH(0b0001, "Noise level too high"), INT_D(0b0100, "Disturber detected"), INT_L(0b1000, "Lightning interrupt");
 
   private final int mask;
   @Getter

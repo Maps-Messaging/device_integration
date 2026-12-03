@@ -4,17 +4,27 @@
  */
 package io.mapsmessaging.devices.queue;
 
-/** Non-blocking, destructive hardware-style FIFO read interface. */
+/**
+ * Non-blocking, destructive hardware-style FIFO read interface.
+ */
 public interface HardwareQueue<T> {
-  /** Remove the oldest complete dataset, or return null if empty. */
+  /**
+   * Remove the oldest complete dataset, or return null if empty.
+   */
   T getData();
 
-  /** Number of complete unread datasets. */
+  /**
+   * Number of complete unread datasets.
+   */
   int queueDepth();
 
-  /** True when at least one unread dataset is present. */
+  /**
+   * True when at least one unread dataset is present.
+   */
   boolean hasData();
 
-  /** Read and clear the latched overflow indicator. */
+  /**
+   * Read and clear the latched overflow indicator.
+   */
   boolean hasOverrun();
 }

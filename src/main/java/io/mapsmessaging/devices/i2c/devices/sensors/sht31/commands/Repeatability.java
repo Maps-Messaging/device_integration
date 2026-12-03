@@ -25,7 +25,5 @@ import lombok.Getter;
 @AllArgsConstructor
 @Getter
 public enum Repeatability {
-  HIGH,
-  MEDIUM,
-  LOW
+  HIGH, MEDIUM, LOW
 }

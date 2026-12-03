@@ -21,6 +21,7 @@ package io.mapsmessaging.devices.i2c.devices.sensors.sen6x;
 
 import com.pi4j.exception.Pi4JException;
 import io.mapsmessaging.devices.impl.AddressableDevice;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InterruptedIOException;
@@ -59,7 +60,9 @@ public class Sen6xCommandHelper {
     requestResponse(commandId, 0, 20);
   }
 
-  /** Writes a two-byte command followed by data words; CRC applies only to data words. */
+  /**
+   * Writes a two-byte command followed by data words; CRC applies only to data words.
+   */
   public void writeWithCRC(byte[] data) {
     if (data.length < 2 || data.length % 2 != 0) {
       throw new IllegalArgumentException("SEN6x writes require a command and complete two-byte data words");
@@ -85,13 +88,12 @@ public class Sen6xCommandHelper {
   }
 
   public byte[] requestResponse(int command, int expectedResponseLength, int delayMillis) throws IOException {
-    if (command < 0 || command > 0xffff || expectedResponseLength < 0
-        || expectedResponseLength % 3 != 0 || delayMillis < 0) {
+    if (command < 0 || command > 0xffff || expectedResponseLength < 0 || expectedResponseLength % 3 != 0 || delayMillis < 0) {
       throw new IllegalArgumentException("Invalid SEN6x command, response length or delay");
     }
     synchronized (device) {
       checkInterrupted();
-      writeChecked(new byte[] {(byte) (command >>> 8), (byte) command});
+      writeChecked(new byte[]{(byte) (command >>> 8), (byte) command});
       delay(delayMillis);
       checkInterrupted();
       if (expectedResponseLength == 0) {
@@ -139,7 +141,7 @@ public class Sen6xCommandHelper {
 
   private byte computeCRC(byte msb, byte lsb) {
     int crc = CRC8_INIT;
-    for (byte value : new byte[] {msb, lsb}) {
+    for (byte value : new byte[]{msb, lsb}) {
       crc ^= value & 0xff;
       for (int bit = 0; bit < 8; bit++) {
         crc = ((crc & 0x80) == 0 ? crc << 1 : (crc << 1) ^ CRC8_POLY) & 0xff;

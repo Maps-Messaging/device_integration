@@ -41,26 +41,13 @@ public abstract class SpiDeviceController extends DeviceController {
   public abstract SpiDeviceController mount(Context pi4j, Map<String, String> config);
 
   public Spi createDevice(Context pi4j, String name, String id, int spiBus, SpiChipSelect chipSelect, SpiMode mode) {
-    SpiConfig spiConfig = Spi.newConfigBuilder(pi4j)
-        .id(id)
-        .name(name)
-        .bus(spiBus)
-        .chipSelect(chipSelect)
-        .mode(mode)
-        .provider("ffm-spi")
-        .build();
+    SpiConfig spiConfig = Spi.newConfigBuilder(pi4j).id(id).name(name).bus(spiBus).chipSelect(chipSelect).mode(mode).provider("ffm-spi").build();
     return pi4j.create(spiConfig);
   }
 
   public DigitalOutput createClientSelect(Context pi4j, String id, String name, int address, DigitalState initialState, DigitalState shutdownState) {
     // required all configs
-    DigitalOutputConfigBuilder outputConfig = DigitalOutput.newConfigBuilder(pi4j)
-        .id(id)
-        .name(name)
-        .bcm(address)
-        .shutdown(shutdownState)
-        .initial(initialState)
-        .provider("ffm-digital-output");
+    DigitalOutputConfigBuilder outputConfig = DigitalOutput.newConfigBuilder(pi4j).id(id).name(name).bcm(address).shutdown(shutdownState).initial(initialState).provider("ffm-digital-output");
     return pi4j.create(outputConfig);
   }
 

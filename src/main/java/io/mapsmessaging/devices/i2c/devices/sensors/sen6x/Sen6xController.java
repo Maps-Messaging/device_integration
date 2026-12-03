@@ -36,6 +36,23 @@ public class Sen6xController extends I2CDeviceController {
     sensor = null;
   }
 
+  public Sen6xController(AddressableDevice device) throws IOException {
+    super(device);
+    String model = Sen6xSensor.getModel(device);
+
+    if (model.equalsIgnoreCase("sen63c")) {
+      sensor = new Sen63cSensor(device);
+    } else if (model.equalsIgnoreCase("sen65")) {
+      sensor = new Sen65Sensor(device);
+    } else if (model.equalsIgnoreCase("sen66")) {
+      sensor = new Sen66Sensor(device);
+    } else if (model.equalsIgnoreCase("sen68")) {
+      sensor = new Sen68Sensor(device);
+    } else {
+      throw new IOException("Unknown model detected");
+    }
+  }
+
   @Override
   public String getName() {
     return "SEN6x";
@@ -44,27 +61,6 @@ public class Sen6xController extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "Air Quality Sensor for PM, RH/T, VOC, Nox, CO2, HCOH";
-  }
-
-  public Sen6xController(AddressableDevice device) throws IOException {
-    super(device);
-    String model = Sen6xSensor.getModel(device);
-
-    if(model.equalsIgnoreCase("sen63c")){
-      sensor = new Sen63cSensor(device);
-    }
-    else if(model.equalsIgnoreCase("sen65")){
-      sensor = new Sen65Sensor(device);
-    }
-    else if(model.equalsIgnoreCase("sen66")){
-      sensor = new Sen66Sensor(device);
-    }
-    else if(model.equalsIgnoreCase("sen68")){
-      sensor = new Sen68Sensor(device);
-    }
-    else{
-      throw new IOException("Unknown model detected");
-    }
   }
 
   public I2CDevice getDevice() {
@@ -90,7 +86,7 @@ public class Sen6xController extends I2CDeviceController {
   }
 
   public SchemaConfig getSchema() {
-    JsonSchemaConfig config =  new JsonSchemaConfig(buildSchema(sensor));
+    JsonSchemaConfig config = new JsonSchemaConfig(buildSchema(sensor));
     config.setComments(getDescription());
     config.setTitle(getName());
     config.setVersion(1);

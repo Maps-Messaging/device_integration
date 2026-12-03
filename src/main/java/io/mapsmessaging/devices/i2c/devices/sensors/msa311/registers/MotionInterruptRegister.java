@@ -37,9 +37,7 @@ public class MotionInterruptRegister extends SingleByteRegister {
 
   public List<MotionInterrupts> getInterrupts() throws IOException {
     reload();
-    return Arrays.stream(MotionInterrupts.values())
-        .filter(interrupt -> (interrupt.getMask() & registerValue) != 0)
-        .toList();
+    return Arrays.stream(MotionInterrupts.values()).filter(interrupt -> (interrupt.getMask() & registerValue) != 0).toList();
   }
 
   @Override

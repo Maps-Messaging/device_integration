@@ -44,15 +44,7 @@ public class ShiftRegisterDevice implements Device {
   @Getter
   private final int totalBits;
 
-  public ShiftRegisterDevice(
-      int numberOfRegisters,
-      int sizeOfRegister,
-      int dataPin,
-      int clockPin,
-      int latchPin,
-      int clearPin,
-      PinManagement pinManagement
-  ) throws IOException {
+  public ShiftRegisterDevice(int numberOfRegisters, int sizeOfRegister, int dataPin, int clockPin, int latchPin, int clearPin, PinManagement pinManagement) throws IOException {
     totalBits = sizeOfRegister * numberOfRegisters;
     individualBits = new BitSet(totalBits);
     dataPort = pinManagement.allocateOutPin(buildConfig(NAME + "-data", "data", dataPin));

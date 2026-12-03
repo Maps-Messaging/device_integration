@@ -35,21 +35,25 @@ public class SchemaBuilder {
   private static final String MAXIMUM = "maximum";
 
   private static final String TYPE = "type";
-  private static final String OBJECT="object";
-  private static final String DESCRIPTION="description";
-  private static final String PROPERTIES="properties";
-  private static final String REQUIRED="required";
+  private static final String OBJECT = "object";
+  private static final String DESCRIPTION = "description";
+  private static final String PROPERTIES = "properties";
+  private static final String REQUIRED = "required";
   private static final String STRING = "string";
   private static final String READ_ONLY = "readOnly";
   private static final String UNIT = "Unit: ";
 
   private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
+  private SchemaBuilder() {
+    //no op
+  }
+
   public static String buildSchema(Sensor sensor, JsonObject additional) {
     JsonObject fullSchema = buildSchemaFromReadings(sensor.getReadings());
     fullSchema.addProperty(TYPE, OBJECT);
     JsonObject properties = fullSchema.getAsJsonObject(PROPERTIES);
-    if(additional != null) {
+    if (additional != null) {
       Map<String, JsonElement> map = additional.asMap();
       for (Map.Entry<String, JsonElement> entry : map.entrySet()) {
         properties.add(entry.getKey(), gson.toJsonTree(entry.getValue()));
@@ -112,8 +116,7 @@ public class SchemaBuilder {
       handleDateTimeRegister(prop, dateTime);
     } else if (reading instanceof BooleanSensorReading || reading instanceof OptionalBooleanSensorReading) {
       handleBooleanRegister(prop, reading);
-    }
-    else if(reading instanceof StatefulFloatSensorReading statefulFloatSensorReading){
+    } else if (reading instanceof StatefulFloatSensorReading statefulFloatSensorReading) {
       handleStatefulRegister(prop, statefulFloatSensorReading);
     } else {
       // fallback: unknown type
@@ -131,7 +134,7 @@ public class SchemaBuilder {
 
   private static void handleBooleanRegister(JsonObject prop, SensorReading<?> reading) {
     prop.addProperty(TYPE, "boolean");
-    if(reading.getUnit() != null && !reading.getUnit().isEmpty()) {
+    if (reading.getUnit() != null && !reading.getUnit().isEmpty()) {
       prop.addProperty(DESCRIPTION, UNIT + reading.getUnit());
     }
     prop.addProperty(READ_ONLY, reading.isReadOnly());
@@ -140,7 +143,7 @@ public class SchemaBuilder {
   private static void handleDateTimeRegister(JsonObject prop, LocalDateTimeSensorReading reading) {
     prop.addProperty(TYPE, STRING);
     prop.addProperty("format", "date-time");
-    if(reading.getUnit() != null && !reading.getUnit().isEmpty()) {
+    if (reading.getUnit() != null && !reading.getUnit().isEmpty()) {
       prop.addProperty(DESCRIPTION, UNIT + reading.getUnit());
     }
     if (reading.getExample() != null) {
@@ -159,42 +162,38 @@ public class SchemaBuilder {
     }
     prop.add(PROPERTIES, orientationProps);
     prop.add(REQUIRED, gson.toJsonTree(List.of("x", "y", "z")));
-    if(orientation.getUnit() != null && !orientation.getUnit().isEmpty()) {
+    if (orientation.getUnit() != null && !orientation.getUnit().isEmpty()) {
       prop.addProperty(DESCRIPTION, UNIT + orientation.getUnit());
     }
 
   }
 
-  private static void handleFloatRegister(JsonObject prop, FloatSensorReading floatReading){
+  private static void handleFloatRegister(JsonObject prop, FloatSensorReading floatReading) {
     prop.addProperty(TYPE, NUMBER);
     prop.addProperty(MINIMUM, floatReading.getMinimum());
     prop.addProperty(MAXIMUM, floatReading.getMaximum());
     prop.addProperty("x-precision", floatReading.getPrecision());
-    if(floatReading.getUnit() != null && !floatReading.getUnit().isEmpty()) {
+    if (floatReading.getUnit() != null && !floatReading.getUnit().isEmpty()) {
       prop.addProperty(DESCRIPTION, UNIT + floatReading.getUnit());
     }
   }
 
-  private static void handleStatefulRegister(JsonObject prop, StatefulFloatSensorReading statefulFloatSensorReading){
+  private static void handleStatefulRegister(JsonObject prop, StatefulFloatSensorReading statefulFloatSensorReading) {
     prop.addProperty(TYPE, NUMBER);
     prop.addProperty(MINIMUM, statefulFloatSensorReading.getMinimum());
     prop.addProperty(MAXIMUM, statefulFloatSensorReading.getMaximum());
     prop.addProperty("x-precision", statefulFloatSensorReading.getPrecision());
-    if(statefulFloatSensorReading.getUnit() != null && !statefulFloatSensorReading.getUnit().isEmpty()) {
+    if (statefulFloatSensorReading.getUnit() != null && !statefulFloatSensorReading.getUnit().isEmpty()) {
       prop.addProperty(DESCRIPTION, UNIT + statefulFloatSensorReading.getUnit());
     }
   }
 
-  private static void handleLongRegister(JsonObject prop, NumericSensorReading<?> num){
+  private static void handleLongRegister(JsonObject prop, NumericSensorReading<?> num) {
     prop.addProperty(TYPE, "integer");
     prop.addProperty(MINIMUM, num.getMinimum().longValue());
     prop.addProperty(MAXIMUM, num.getMaximum().longValue());
-    if(num.getUnit() != null && !num.getUnit().isEmpty()) {
+    if (num.getUnit() != null && !num.getUnit().isEmpty()) {
       prop.addProperty(DESCRIPTION, UNIT + num.getUnit());
     }
-  }
-
-  private SchemaBuilder(){
-    //no op
   }
 }

@@ -37,12 +37,10 @@ import java.util.Locale;
 
 public class Pn532Sensor extends I2CDevice implements Sensor {
 
-  private static final String TYPE_A_RF_TECH = "ISO/IEC14443-3,Type A";
-  private static final String ULTRALIGHT = "Ultralight";
-
   // DFRobot PN532 I2C 7-bit address: 0x48 >> 1 = 0x24
   public static final int I2C_ADDR = 0x24;
-
+  private static final String TYPE_A_RF_TECH = "ISO/IEC14443-3,Type A";
+  private static final String ULTRALIGHT = "Ultralight";
   private static final byte PREAMBLE = 0x00;
   private static final byte STARTCODE1 = 0x00;
   private static final byte STARTCODE2 = (byte) 0xFF;
@@ -70,13 +68,8 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
   private volatile String lastUid = "";
 
   private volatile boolean connected = false;
-
-  private byte[] mifareKey = {(byte) 0xFF,(byte) 0xFF,(byte) 0xFF,(byte) 0xFF,(byte) 0xFF,(byte) 0xFF};
-
-  private final List<SensorReading<?>> readings = List.of(
-      new BooleanSensorReading("tag_present", "", "True when a tag is detected", true, true, this::isTagPresent),
-      new StringSensorReading("last_uid", "", "Last detected tag UID (hex)", "", true, this::getLastUid)
-  );
+  private final List<SensorReading<?>> readings = List.of(new BooleanSensorReading("tag_present", "", "True when a tag is detected", true, true, this::isTagPresent), new StringSensorReading("last_uid", "", "Last detected tag UID (hex)", "", true, this::getLastUid));
+  private byte[] mifareKey = {(byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF};
 
   public Pn532Sensor(AddressableDevice device) {
     this(device, true);
@@ -102,10 +95,50 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
 
   // ---------- Public Sensor API ----------
 
-  @Override public String getName() { return "PN532"; }
-  @Override public String getDescription() { return "PN532 NFC Reader (I2C)"; }
-  @Override public DeviceType getType() { return DeviceType.SENSOR; }
-  @Override public List<SensorReading<?>> getReadings() { return readings; }
+  private static void requireExchangeSuccess(byte[] response, int minimumLength, String operation) throws IOException {
+    // call() already removes TFI and the response command; DATA begins with status.
+    if (response.length < minimumLength) {
+      throw new IOException("Incomplete PN532 " + operation + " response");
+    }
+    if (response[0] != 0) {
+      throw new IOException("PN532 " + operation + " failed with status " + (response[0] & 0xff));
+    }
+  }
+
+  private static String toHex(byte[] b) {
+    StringBuilder sb = new StringBuilder(b.length * 2);
+    for (byte v : b)
+      sb.append(String.format(Locale.ROOT, "%02X", v));
+    return sb.toString();
+  }
+
+  private static byte[] hexToBytes(String s) {
+    int n = s.length() / 2;
+    byte[] b = new byte[n];
+    for (int i = 0; i < n; i++)
+      b[i] = (byte) Integer.parseInt(s.substring(i * 2, i * 2 + 2), 16);
+    return b;
+  }
+
+  @Override
+  public String getName() {
+    return "PN532";
+  }
+
+  @Override
+  public String getDescription() {
+    return "PN532 NFC Reader (I2C)";
+  }
+
+  @Override
+  public DeviceType getType() {
+    return DeviceType.SENSOR;
+  }
+
+  @Override
+  public List<SensorReading<?>> getReadings() {
+    return readings;
+  }
 
   @Override
   public synchronized boolean isConnected() {
@@ -122,6 +155,8 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
     }
   }
 
+  // ---------- Setup / Poll ----------
+
   public boolean isTagPresent() {
     try {
       poll();
@@ -131,15 +166,15 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
     }
   }
 
-  public String getUid() throws IOException { return poll(); }
+  public String getUid() throws IOException {
+    return poll();
+  }
 
   public void setMifareKey(byte[] sixBytes) {
     if (sixBytes != null && sixBytes.length == 6) {
       this.mifareKey = Arrays.copyOf(sixBytes, 6);
     }
   }
-
-  // ---------- Setup / Poll ----------
 
   public synchronized void begin() {
     try {
@@ -161,6 +196,8 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
       throw new IOException("Device did not identify as PN532");
     }
   }
+
+  // ---------- NTAG / Ultralight ----------
 
   private void ensureInitialized() throws IOException {
     if (!connected) {
@@ -208,70 +245,90 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
     }
   }
 
-  // ---------- NTAG / Ultralight ----------
-
-  /** READ 0x30, returns 16 bytes (4 pages) for page 0..231 */
+  /**
+   * READ 0x30, returns 16 bytes (4 pages) for page 0..231
+   */
   public byte[] readNTAG(int page) throws IOException {
-    if (page < 0 || page > 231) throw new IOException("page out of range");
+    if (page < 0 || page > 231)
+      throw new IOException("page out of range");
     ensureTag();
     byte[] p = call(new byte[]{CMD_INDATA_EXCHANGE, 0x01, CARD_READ, (byte) page}, 32);
     requireExchangeSuccess(p, 17, "NTAG read");
     return Arrays.copyOfRange(p, 1, 17);
   }
 
-  /** Convenience: first 4 bytes of the 16-byte read */
+  /**
+   * Convenience: first 4 bytes of the 16-byte read
+   */
   public byte[] readNTAGPage4(int page) throws IOException {
     return Arrays.copyOfRange(readNTAG(page), 0, 4);
   }
 
-  /** WRITE 0xA2, page 4..225, exactly 4 bytes */
-  public void writeNTAG(int page, byte[] data4) throws IOException {
-    if (page < 4 || page > 225) throw new IOException("page out of range");
-    if (data4 == null || data4.length != 4) throw new IOException("need 4 bytes");
-    ensureTag();
-    byte[] cmd = {CMD_INDATA_EXCHANGE, 0x01, CARD_WRITE_NTAG, (byte) page,
-        data4[0], data4[1], data4[2], data4[3]};
-    requireExchangeSuccess(call(cmd, 16), 1, "NTAG write");
-  }
-
-  /** Ultralight read: page 0..41, returns 4 bytes */
-  public byte[] readUltralight(int page) throws IOException {
-    if (page < 0 || page > 41) throw new IOException("page out of range");
-    return Arrays.copyOfRange(readNTAG(page), 0, 4);
-  }
-
-  /** Ultralight write: page >= 4, 4 bytes */
-  public void writeUltralight(int page, byte[] data4) throws IOException {
-    if (page < 4) throw new IOException("page < 4 not writable");
-    writeNTAG(page, data4);
-  }
-
-
 
   // ---------- MIFARE Classic ----------
 
-  public byte[] readMifareBlock(int block) throws IOException {
-    if (block < 0 || block > 255) throw new IOException("block out of range");
+  /**
+   * WRITE 0xA2, page 4..225, exactly 4 bytes
+   */
+  public void writeNTAG(int page, byte[] data4) throws IOException {
+    if (page < 4 || page > 225)
+      throw new IOException("page out of range");
+    if (data4 == null || data4.length != 4)
+      throw new IOException("need 4 bytes");
     ensureTag();
-    if (!mifareAuthA(block)) throw new IOException("auth failed");
+    byte[] cmd = {CMD_INDATA_EXCHANGE, 0x01, CARD_WRITE_NTAG, (byte) page, data4[0], data4[1], data4[2], data4[3]};
+    requireExchangeSuccess(call(cmd, 16), 1, "NTAG write");
+  }
+
+  /**
+   * Ultralight read: page 0..41, returns 4 bytes
+   */
+  public byte[] readUltralight(int page) throws IOException {
+    if (page < 0 || page > 41)
+      throw new IOException("page out of range");
+    return Arrays.copyOfRange(readNTAG(page), 0, 4);
+  }
+
+  /**
+   * Ultralight write: page >= 4, 4 bytes
+   */
+  public void writeUltralight(int page, byte[] data4) throws IOException {
+    if (page < 4)
+      throw new IOException("page < 4 not writable");
+    writeNTAG(page, data4);
+  }
+
+  // ---------- Card classification (Ultraversion probes) ----------
+
+  public byte[] readMifareBlock(int block) throws IOException {
+    if (block < 0 || block > 255)
+      throw new IOException("block out of range");
+    ensureTag();
+    if (!mifareAuthA(block))
+      throw new IOException("auth failed");
     byte[] p = call(new byte[]{CMD_INDATA_EXCHANGE, 0x01, CARD_READ, (byte) block}, 40);
     requireExchangeSuccess(p, 17, "MIFARE block read");
     return Arrays.copyOfRange(p, 1, 17);
   }
 
   public void writeMifareBlock(int block, byte[] data16) throws IOException {
-    if (block < 0 || block > 255) throw new IOException("block out of range");
-    if (data16 == null || data16.length != 16) throw new IOException("need 16 bytes");
+    if (block < 0 || block > 255)
+      throw new IOException("block out of range");
+    if (data16 == null || data16.length != 16)
+      throw new IOException("need 16 bytes");
     // Arduino parity:
     // <128: reject trailer ((block+1)%4==0) OR block==0
     // 128..255: reject ((block+1)%16==0)
     if (block < 128) {
-      if ((block + 1) % 4 == 0 || block == 0) throw new IOException("refusing to write trailer");
+      if ((block + 1) % 4 == 0 || block == 0)
+        throw new IOException("refusing to write trailer");
     } else {
-      if ((block + 1) % 16 == 0) throw new IOException("refusing to write trailer");
+      if ((block + 1) % 16 == 0)
+        throw new IOException("refusing to write trailer");
     }
     ensureTag();
-    if (!mifareAuthA(block)) throw new IOException("auth failed");
+    if (!mifareAuthA(block))
+      throw new IOException("auth failed");
     byte[] p = new byte[20];
     p[0] = CMD_INDATA_EXCHANGE;
     p[1] = 0x01;
@@ -283,7 +340,8 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
 
   private boolean mifareAuthA(int block) throws IOException {
     String uidHex = poll();
-    if (uidHex.length() < 8) return false; // need at least 4 UID bytes
+    if (uidHex.length() < 8)
+      return false; // need at least 4 UID bytes
     byte[] uid = hexToBytes(uidHex);
     byte[] payload = new byte[4 + 6 + 4];
     payload[0] = CMD_INDATA_EXCHANGE;
@@ -296,14 +354,13 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
     return resp.length >= 1 && resp[0] == 0;
   }
 
-  // ---------- Card classification (Ultraversion probes) ----------
-
   public synchronized CardInfo getInformation() throws IOException {
     ensureInitialized();
     CardInfo ci = new CardInfo();
 
     byte[] p = call(new byte[]{CMD_INLIST_PASSIVE, 0x01, 0x00}, 40);
-    if (p.length < 6 || (p[0] & 0xFF) < 1) return ci; // unknown
+    if (p.length < 6 || (p[0] & 0xFF) < 1)
+      return ci; // unknown
 
     ci.atqa0 = p[2];
     ci.atqa1 = p[3];
@@ -319,14 +376,22 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
         ci.rfTech = TYPE_A_RF_TECH;
         ci.cardType = "MIFARE Classic 1k";
         ci.manufacturer = "NXP";
-        ci.sizeBytes = 1024; ci.userBytes = 752; ci.blockSize = 16; ci.blockNumber = 64; ci.sectorSize = 16;
+        ci.sizeBytes = 1024;
+        ci.userBytes = 752;
+        ci.blockSize = 16;
+        ci.blockNumber = 64;
+        ci.sectorSize = 16;
         return ci;
       }
       if (ci.atqa1 == 0x02) {
         ci.rfTech = TYPE_A_RF_TECH;
         ci.cardType = "MIFARE Classic 4k";
         ci.manufacturer = "NXP";
-        ci.sizeBytes = 4096; ci.userBytes = 3440; ci.blockSize = 16; ci.blockNumber = 256; ci.sectorSize = 39;
+        ci.sizeBytes = 4096;
+        ci.userBytes = 3440;
+        ci.blockSize = 16;
+        ci.blockNumber = 256;
+        ci.sectorSize = 39;
         return ci;
       }
 
@@ -364,7 +429,11 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
     ci.sectorSize = sectorSz;
   }
 
-  /** Arduino-style "Ultraversion" probe: true if READ returns success and a complete page window. */
+  // ---------- Low level ----------
+
+  /**
+   * Arduino-style "Ultraversion" probe: true if READ returns success and a complete page window.
+   */
   public boolean getUltraversion(int page) throws IOException {
     ensureTag();
     byte[] p = call(new byte[]{CMD_INDATA_EXCHANGE, 0x01, CARD_READ, (byte) page}, 32);
@@ -378,10 +447,12 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
   }
 
   public String readUid() {
-    try { return poll(); } catch (IOException _) { return ""; }
+    try {
+      return poll();
+    } catch (IOException _) {
+      return "";
+    }
   }
-
-  // ---------- Low level ----------
 
   private byte[] call(byte[] cmdData, int maxResp) throws IOException {
     synchronized (this) {
@@ -458,17 +529,12 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
     throw new ResponseTimeoutException();
   }
 
-  private static class ResponseTimeoutException extends IOException {
-    private ResponseTimeoutException() {
-      super("PN532 response timeout");
-    }
-  }
-
   private void sendCommandFrame(byte[] data) throws IOException {
     int len = 1 + data.length; // TFI + data
     byte lcs = (byte) (0x100 - len);
     byte sum = HOST_TO_PN;
-    for (byte b : data) sum += b;
+    for (byte b : data)
+      sum += b;
     byte dcs = (byte) (0x100 - (sum & 0xFF));
 
     byte[] buf = new byte[data.length + 8];
@@ -484,31 +550,15 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
     write(buf);
   }
 
-  private static void requireExchangeSuccess(byte[] response, int minimumLength, String operation) throws IOException {
-    // call() already removes TFI and the response command; DATA begins with status.
-    if (response.length < minimumLength) {
-      throw new IOException("Incomplete PN532 " + operation + " response");
-    }
-    if (response[0] != 0) {
-      throw new IOException("PN532 " + operation + " failed with status " + (response[0] & 0xff));
-    }
-  }
-
   private void ensureTag() throws IOException {
-    if (poll().isEmpty()) throw new IOException("no tag present");
+    if (poll().isEmpty())
+      throw new IOException("no tag present");
   }
 
-  private static String toHex(byte[] b) {
-    StringBuilder sb = new StringBuilder(b.length * 2);
-    for (byte v : b) sb.append(String.format(Locale.ROOT, "%02X", v));
-    return sb.toString();
-  }
-
-  private static byte[] hexToBytes(String s) {
-    int n = s.length() / 2;
-    byte[] b = new byte[n];
-    for (int i = 0; i < n; i++) b[i] = (byte) Integer.parseInt(s.substring(i * 2, i * 2 + 2), 16);
-    return b;
+  private static class ResponseTimeoutException extends IOException {
+    private ResponseTimeoutException() {
+      super("PN532 response timeout");
+    }
   }
 
   // ---------- DTO ----------
@@ -528,15 +578,17 @@ public class Pn532Sensor extends I2CDevice implements Sensor {
     public int blockNumber = 0;
     public int sectorSize = 0;
 
-    @Override public String toString() {
-      return "CardInfo{type=" + cardType + ", uid=" + (uidLength>0? bytesToHex(uid):"") + "}";
-    }
     private static String bytesToHex(byte[] bytes) {
       StringBuilder result = new StringBuilder();
       for (byte value : bytes) {
         result.append(String.format("%02X", value));
       }
       return result.toString();
+    }
+
+    @Override
+    public String toString() {
+      return "CardInfo{type=" + cardType + ", uid=" + (uidLength > 0 ? bytesToHex(uid) : "") + "}";
     }
   }
 }

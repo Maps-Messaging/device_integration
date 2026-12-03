@@ -7,7 +7,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
-/** One complete SEN0670 inference cycle, published only after its end frame is received. */
+/**
+ * One complete SEN0670 inference cycle, published only after its end frame is received.
+ */
 public record Sen0670DataSet(Instant timestamp, int model, List<Sen0670Protocol.Detection> detections) {
   public Sen0670DataSet {
     Objects.requireNonNull(timestamp, "timestamp");

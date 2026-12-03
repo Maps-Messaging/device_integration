@@ -31,33 +31,26 @@ import java.util.stream.Collectors;
 public final class SensorReadingAugmentor {
 
   private static final String UNKNOWN = "Unknown";
-  @Getter
-  @Setter
-  private static boolean ENABLE_COMPUTED_READINGS = true;
-
   private static final String TEMPERATURE = "temperature";
   private static final String HUMIDITY = "humidity";
-
   private static final String WINDSPEED = "windspeed";
   private static final String WIND_DIRECTION_ANGLE = "windDirectionAngle";
   private static final String LUX = "lux";
-
-  private static final float[] BEAUFORT_THRESHOLDS = {
-      0.5f, 1.6f, 3.4f, 5.5f, 8.0f, 10.8f,
-      13.9f, 17.2f, 20.8f, 24.5f, 28.5f, 32.7f
-  };
+  private static final float[] BEAUFORT_THRESHOLDS = {0.5f, 1.6f, 3.4f, 5.5f, 8.0f, 10.8f, 13.9f, 17.2f, 20.8f, 24.5f, 28.5f, 32.7f};
+  @Getter
+  @Setter
+  private static boolean ENABLE_COMPUTED_READINGS = true;
 
   private SensorReadingAugmentor() {
     // no-op
   }
 
   public static List<SensorReading<?>> addComputedReadings(List<SensorReading<?>> baseReadings) {
-    if(!ENABLE_COMPUTED_READINGS){
+    if (!ENABLE_COMPUTED_READINGS) {
       return baseReadings;
     }
 
-    Map<String, SensorReading<?>> lookup = baseReadings.stream()
-        .collect(Collectors.toMap(r -> r.getName().toLowerCase(), r -> r));
+    Map<String, SensorReading<?>> lookup = baseReadings.stream().collect(Collectors.toMap(r -> r.getName().toLowerCase(), r -> r));
     List<SensorReading<?>> computed = new ArrayList<>();
     scanForDewPoint(lookup, computed);
     scanForAQI(lookup, computed);
@@ -81,28 +74,9 @@ public final class SensorReadingAugmentor {
     if (hasTemp && hasHumidity) {
       var tempSupplier = getFloatSupplier(lookup.get(TEMPERATURE));
       var humiditySupplier = getFloatSupplier(lookup.get(HUMIDITY));
-      computed.add(new FloatSensorReading(
-          "dewPoint",
-          "°C",
-          "Calculated dew point based on temperature and humidity",
-          0f,
-          false,
-          -50f,
-          100f,
-          1,
-          () -> (float) ComputeDewPoint.computeDewPoint(
-              tempSupplier.get(),
-              humiditySupplier.get())
-      ));
+      computed.add(new FloatSensorReading("dewPoint", "°C", "Calculated dew point based on temperature and humidity", 0f, false, -50f, 100f, 1, () -> (float) ComputeDewPoint.computeDewPoint(tempSupplier.get(), humiditySupplier.get())));
 
-      computed.add(new BooleanSensorReading(
-          "condensationRisk",
-          "",
-          "1 if condensation risk (dew point within 2°C of temp), 0 otherwise",
-          true,
-          false,
-          () -> ComputeDewPoint.dewPointWarning(tempSupplier.get(), humiditySupplier.get())
-      ));
+      computed.add(new BooleanSensorReading("condensationRisk", "", "1 if condensation risk (dew point within 2°C of temp), 0 otherwise", true, false, () -> ComputeDewPoint.dewPointWarning(tempSupplier.get(), humiditySupplier.get())));
     }
   }
 
@@ -114,28 +88,11 @@ public final class SensorReadingAugmentor {
       var pm25 = getFloatSupplier(lookup.get("pm_2_5"));
       var pm10 = getFloatSupplier(lookup.get("pm_10"));
 
-      computed.add(new FloatSensorReading(
-          "AQI",
-          "",
-          "Air Quality Index (PM2.5 and PM10)",
-          0f,
-          false,
-          0f,
-          500f,
-          0,
-          () -> AqiCalculator.computePmAqiFromPmsa003I(pm25.get(), pm10.get())
-      ));
-      computed.add(new StringSensorReading(
-          "AQICategory",
-          "",
-          "Air Quality Category from AQI",
-          "Good",
-          false,
-          () -> {
-            float aqi = AqiCalculator.computePmAqiFromPmsa003I(pm25.get(), pm10.get());
-            return AqiCalculator.describePmAqi(aqi);
-          }
-      ));
+      computed.add(new FloatSensorReading("AQI", "", "Air Quality Index (PM2.5 and PM10)", 0f, false, 0f, 500f, 0, () -> AqiCalculator.computePmAqiFromPmsa003I(pm25.get(), pm10.get())));
+      computed.add(new StringSensorReading("AQICategory", "", "Air Quality Category from AQI", "Good", false, () -> {
+        float aqi = AqiCalculator.computePmAqiFromPmsa003I(pm25.get(), pm10.get());
+        return AqiCalculator.describePmAqi(aqi);
+      }));
 
     }
   }
@@ -149,46 +106,16 @@ public final class SensorReadingAugmentor {
       ReadingSupplier<Float> temperature = getFloatSupplier(lookup.get(TEMPERATURE));
       ReadingSupplier<Float> humidity = getFloatSupplier(lookup.get(HUMIDITY));
 
-      computed.add(new FloatSensorReading(
-          "heatIndex",
-          "°C",
-          "Calculated heat index from temperature and humidity",
-          0f,
-          false,
-          -40f,
-          80f,
-          1,
-          () -> (float) computeHeatIndexCelsius(temperature.get(), humidity.get())
-      ));
+      computed.add(new FloatSensorReading("heatIndex", "°C", "Calculated heat index from temperature and humidity", 0f, false, -40f, 80f, 1, () -> (float) computeHeatIndexCelsius(temperature.get(), humidity.get())));
 
-      computed.add(new FloatSensorReading(
-          "humidex",
-          "°C",
-          "Calculated humidex from temperature and humidity",
-          0f,
-          false,
-          -40f,
-          80f,
-          1,
-          () -> (float) computeHumidexCelsius(temperature.get(), humidity.get())
-      ));
+      computed.add(new FloatSensorReading("humidex", "°C", "Calculated humidex from temperature and humidity", 0f, false, -40f, 80f, 1, () -> (float) computeHumidexCelsius(temperature.get(), humidity.get())));
     }
 
     if (hasTemp && hasWindSpeed) {
       ReadingSupplier<Float> temperature = getFloatSupplier(lookup.get(TEMPERATURE));
       ReadingSupplier<Float> windSpeed = getFloatSupplier(lookup.get(WINDSPEED));
 
-      computed.add(new FloatSensorReading(
-          "windChill",
-          "°C",
-          "Calculated wind chill from temperature and wind speed",
-          0f,
-          false,
-          -60f,
-          40f,
-          1,
-          () -> (float) computeWindChillCelsius(temperature.get(), windSpeed.get())
-      ));
+      computed.add(new FloatSensorReading("windChill", "°C", "Calculated wind chill from temperature and wind speed", 0f, false, -60f, 40f, 1, () -> (float) computeWindChillCelsius(temperature.get(), windSpeed.get())));
     }
   }
 
@@ -203,70 +130,23 @@ public final class SensorReadingAugmentor {
     ReadingSupplier<Float> temperature = getFloatSupplier(lookup.get(TEMPERATURE));
     ReadingSupplier<Float> humidity = getFloatSupplier(lookup.get(HUMIDITY));
 
-    computed.add(new FloatSensorReading(
-        "saturationVapourPressure",
-        "kPa",
-        "Saturation vapour pressure at current temperature",
-        0f,
-        false,
-        0f,
-        20f,
-        3,
-        () -> (float) saturationVapourPressureKpa(temperature.get())
-    ));
+    computed.add(new FloatSensorReading("saturationVapourPressure", "kPa", "Saturation vapour pressure at current temperature", 0f, false, 0f, 20f, 3, () -> (float) saturationVapourPressureKpa(temperature.get())));
 
-    computed.add(new FloatSensorReading(
-        "vapourPressure",
-        "kPa",
-        "Actual vapour pressure from temperature and relative humidity",
-        0f,
-        false,
-        0f,
-        20f,
-        3,
-        () -> (float) vapourPressureKpa(temperature.get(), humidity.get())
-    ));
+    computed.add(new FloatSensorReading("vapourPressure", "kPa", "Actual vapour pressure from temperature and relative humidity", 0f, false, 0f, 20f, 3, () -> (float) vapourPressureKpa(temperature.get(), humidity.get())));
 
-    computed.add(new FloatSensorReading(
-        "absoluteHumidity",
-        "g/m3",
-        "Absolute humidity from temperature and relative humidity",
-        0f,
-        false,
-        0f,
-        50f,
-        2,
-        () -> (float) absoluteHumidityGPerM3(temperature.get(), humidity.get())
-    ));
+    computed.add(new FloatSensorReading("absoluteHumidity", "g/m3", "Absolute humidity from temperature and relative humidity", 0f, false, 0f, 50f, 2, () -> (float) absoluteHumidityGPerM3(temperature.get(), humidity.get())));
 
-    computed.add(new FloatSensorReading(
-        "dewPointSpread",
-        "°C",
-        "Temperature minus dew point (dryness indicator)",
-        0f,
-        false,
-        -50f,
-        80f,
-        1,
-        () -> {
-          float tempCelsius = temperature.get();
-          float rh = humidity.get();
-          float dewPoint = (float) ComputeDewPoint.computeDewPoint(tempCelsius, rh);
-          if (Float.isNaN(dewPoint) || Float.isNaN(tempCelsius)) {
-            return Float.NaN;
-          }
-          return tempCelsius - dewPoint;
-        }
-    ));
+    computed.add(new FloatSensorReading("dewPointSpread", "°C", "Temperature minus dew point (dryness indicator)", 0f, false, -50f, 80f, 1, () -> {
+      float tempCelsius = temperature.get();
+      float rh = humidity.get();
+      float dewPoint = (float) ComputeDewPoint.computeDewPoint(tempCelsius, rh);
+      if (Float.isNaN(dewPoint) || Float.isNaN(tempCelsius)) {
+        return Float.NaN;
+      }
+      return tempCelsius - dewPoint;
+    }));
 
-    computed.add(new StringSensorReading(
-        "humidityCategory",
-        "",
-        "Simple humidity comfort classification",
-        UNKNOWN,
-        false,
-        () -> describeHumidityCategory(humidity.get())
-    ));
+    computed.add(new StringSensorReading("humidityCategory", "", "Simple humidity comfort classification", UNKNOWN, false, () -> describeHumidityCategory(humidity.get())));
   }
 
   private static void scanForWindDerived(Map<String, SensorReading<?>> lookup, List<SensorReading<?>> computed) {
@@ -276,38 +156,15 @@ public final class SensorReadingAugmentor {
     if (hasWindSpeed) {
       ReadingSupplier<Float> windSpeed = getFloatSupplier(lookup.get(WINDSPEED));
 
-      computed.add(new IntegerSensorReading(
-          "beaufortScale",
-          "",
-          "Beaufort scale derived from wind speed",
-          0,
-          false,
-          0,
-          12,
-          () -> computeBeaufortScale(windSpeed.get())
-      ));
+      computed.add(new IntegerSensorReading("beaufortScale", "", "Beaufort scale derived from wind speed", 0, false, 0, 12, () -> computeBeaufortScale(windSpeed.get())));
 
-      computed.add(new StringSensorReading(
-          "beaufortDescription",
-          "",
-          "Beaufort description derived from wind speed",
-          "Calm",
-          false,
-          () -> describeBeaufort(computeBeaufortScale(windSpeed.get()))
-      ));
+      computed.add(new StringSensorReading("beaufortDescription", "", "Beaufort description derived from wind speed", "Calm", false, () -> describeBeaufort(computeBeaufortScale(windSpeed.get()))));
     }
 
     if (hasWindAngle) {
       ReadingSupplier<Float> windAngle = getFloatSupplier(lookup.get(WIND_DIRECTION_ANGLE));
 
-      computed.add(new StringSensorReading(
-          "windDirectionText",
-          "",
-          "Compass direction (16-point) derived from wind direction angle",
-          "N",
-          false,
-          () -> toCompass16(windAngle.get())
-      ));
+      computed.add(new StringSensorReading("windDirectionText", "", "Compass direction (16-point) derived from wind direction angle", "N", false, () -> toCompass16(windAngle.get())));
     }
   }
 
@@ -319,14 +176,7 @@ public final class SensorReadingAugmentor {
 
     ReadingSupplier<Float> lux = getFloatSupplier(lookup.get(LUX));
 
-    computed.add(new StringSensorReading(
-        "daylightState",
-        "",
-        "Simple daylight state derived from lux",
-        UNKNOWN,
-        false,
-        () -> describeDaylightState(lux.get())
-    ));
+    computed.add(new StringSensorReading("daylightState", "", "Simple daylight state derived from lux", UNKNOWN, false, () -> describeDaylightState(lux.get())));
   }
 
   private static ReadingSupplier<Float> getFloatSupplier(SensorReading<?> reading) {
@@ -354,16 +204,7 @@ public final class SensorReadingAugmentor {
     double temperatureFahrenheit = (temperatureCelsius * 9.0 / 5.0) + 32.0;
     double rh = relativeHumidityPercent;
 
-    double heatIndexFahrenheit =
-        -42.379
-            + 2.04901523 * temperatureFahrenheit
-            + 10.14333127 * rh
-            - 0.22475541 * temperatureFahrenheit * rh
-            - 0.00683783 * temperatureFahrenheit * temperatureFahrenheit
-            - 0.05481717 * rh * rh
-            + 0.00122874 * temperatureFahrenheit * temperatureFahrenheit * rh
-            + 0.00085282 * temperatureFahrenheit * rh * rh
-            - 0.00000199 * temperatureFahrenheit * temperatureFahrenheit * rh * rh;
+    double heatIndexFahrenheit = -42.379 + 2.04901523 * temperatureFahrenheit + 10.14333127 * rh - 0.22475541 * temperatureFahrenheit * rh - 0.00683783 * temperatureFahrenheit * temperatureFahrenheit - 0.05481717 * rh * rh + 0.00122874 * temperatureFahrenheit * temperatureFahrenheit * rh + 0.00085282 * temperatureFahrenheit * rh * rh - 0.00000199 * temperatureFahrenheit * temperatureFahrenheit * rh * rh;
 
     return (heatIndexFahrenheit - 32.0) * 5.0 / 9.0;
   }
@@ -485,12 +326,7 @@ public final class SensorReadingAugmentor {
       normalized += 360.0;
     }
 
-    String[] points = {
-        "N", "NNE", "NE", "ENE",
-        "E", "ESE", "SE", "SSE",
-        "S", "SSW", "SW", "WSW",
-        "W", "WNW", "NW", "NNW"
-    };
+    String[] points = {"N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"};
 
     int index = (int) Math.round(normalized / 22.5) % 16;
     return points[index];

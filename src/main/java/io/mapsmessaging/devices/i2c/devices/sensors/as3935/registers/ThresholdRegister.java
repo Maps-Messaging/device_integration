@@ -78,6 +78,7 @@ public class ThresholdRegister extends SingleByteRegister {
     }
     return false;
   }
+
   private void refresh() {
     try {
       reload();

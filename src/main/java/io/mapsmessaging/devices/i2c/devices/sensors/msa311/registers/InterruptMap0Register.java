@@ -85,13 +85,7 @@ public class InterruptMap0Register extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new InterruptMap0Data(
-        isOrientationInterruptMappedToInt1(),
-        isSingleTapInterruptMappedToInt1(),
-        isDoubleTapInterruptMappedToInt1(),
-        isActiveInterruptMappedToInt1(),
-        isFreefallInterruptMappedToInt1()
-    );
+    return new InterruptMap0Data(isOrientationInterruptMappedToInt1(), isSingleTapInterruptMappedToInt1(), isDoubleTapInterruptMappedToInt1(), isActiveInterruptMappedToInt1(), isFreefallInterruptMappedToInt1());
   }
 
   @Override

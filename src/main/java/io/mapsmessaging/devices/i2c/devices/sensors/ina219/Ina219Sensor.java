@@ -22,12 +22,7 @@ package io.mapsmessaging.devices.i2c.devices.sensors.ina219;
 import io.mapsmessaging.devices.DeviceType;
 import io.mapsmessaging.devices.deviceinterfaces.Sensor;
 import io.mapsmessaging.devices.i2c.I2CDevice;
-import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.ADCResolution;
-import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.BusVoltageRange;
-import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.GainMask;
-import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.OperatingMode;
-import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.Registers;
-import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.ShuntADCResolution;
+import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.*;
 import io.mapsmessaging.devices.impl.AddressableDevice;
 import io.mapsmessaging.devices.sensorreadings.FloatSensorReading;
 import io.mapsmessaging.devices.sensorreadings.SensorReading;
@@ -43,12 +38,10 @@ public class Ina219Sensor extends I2CDevice implements Sensor {
 
   private static final double CURRENT_LSB = 0.0001; // A per bit
   private static final double POWER_LSB = CURRENT_LSB * 20; // W per bit
-
-  private boolean initialized;
-  private boolean conversionReady;
-
   @Getter
   private final List<SensorReading<?>> readings;
+  private boolean initialized;
+  private boolean conversionReady;
   @Setter
   private ADCResolution adcResolution;
   @Getter
@@ -71,142 +64,40 @@ public class Ina219Sensor extends I2CDevice implements Sensor {
     gainMask = GainMask.GAIN_8_320MV;
     operatingMode = OperatingMode.SANDBVOLT_CONTINUOUS;
     shuntADCResolution = ShuntADCResolution.RES_12BIT_1S_532US;
-    FloatSensorReading busVoltage = new FloatSensorReading(
-        "bus_voltage",
-        "mV",
-        "Bus voltage measured by INA219",
-        12000.0f,
-        true,
-        0f,
-        32000f,
-        0,
-        () -> (float) getBusVoltage()
-    );
+    FloatSensorReading busVoltage = new FloatSensorReading("bus_voltage", "mV", "Bus voltage measured by INA219", 12000.0f, true, 0f, 32000f, 0, () -> (float) getBusVoltage());
 
-    FloatSensorReading shuntVoltage = new FloatSensorReading(
-        "shunt_voltage",
-        "mV",
-        "Voltage across the shunt resistor",
-        2.5f,
-        true,
-        -320f,
-        320f,
-        2,
-        () -> (float) getShuntVoltage()
-    );
+    FloatSensorReading shuntVoltage = new FloatSensorReading("shunt_voltage", "mV", "Voltage across the shunt resistor", 2.5f, true, -320f, 320f, 2, () -> (float) getShuntVoltage());
 
-    FloatSensorReading current = new FloatSensorReading(
-        "current",
-        "mA",
-        "Measured current",
-        100.0f,
-        true,
-        -32768f,
-        32767f,
-        1,
-        this::getCurrent_mA
-    );
+    FloatSensorReading current = new FloatSensorReading("current", "mA", "Measured current", 100.0f, true, -32768f, 32767f, 1, this::getCurrent_mA);
 
-    FloatSensorReading power = new FloatSensorReading(
-        "power",
-        "mW",
-        "Power calculated by INA219",
-        500f,
-        true,
-        0f,
-        65535f,
-        2,
-        this::getPower
-    );
+    FloatSensorReading power = new FloatSensorReading("power", "mW", "Power calculated by INA219", 500f, true, 0f, 65535f, 2, this::getPower);
 
-    FloatSensorReading supplyVoltage = new FloatSensorReading(
-        "supply_voltage",
-        "mV",
-        "Estimated supply voltage (bus + shunt)",
-        12000f,
-        true,
-        0f,
-        33000f,
-        0,
-        () -> (float) (getBusVoltage() + getShuntVoltage())
-    );
+    FloatSensorReading supplyVoltage = new FloatSensorReading("supply_voltage", "mV", "Estimated supply voltage (bus + shunt)", 12000f, true, 0f, 33000f, 0, () -> (float) (getBusVoltage() + getShuntVoltage()));
 
-    FloatSensorReading loadResistance = new FloatSensorReading(
-        "load_resistance",
-        "Ohm",
-        "Estimated resistance of the load",
-        100f,
-        true,
-        0f,
-        1000f,
-        2,
-        () -> {
-          float currentA = getCurrent_mA() / 1000f;
-          float vBus = getBusVoltage() / 1000f;
-          return currentA > 0.0001f ? vBus / currentA : Float.NaN;
-        }
-    );
+    FloatSensorReading loadResistance = new FloatSensorReading("load_resistance", "Ohm", "Estimated resistance of the load", 100f, true, 0f, 1000f, 2, () -> {
+      float currentA = getCurrent_mA() / 1000f;
+      float vBus = getBusVoltage() / 1000f;
+      return currentA > 0.0001f ? vBus / currentA : Float.NaN;
+    });
 
-    FloatSensorReading powerCalc = new FloatSensorReading(
-        "power_calculated",
-        "mW",
-        "Calculated power from V × I",
-        500f,
-        true,
-        0f,
-        65535f,
-        2,
-        () -> {
-          float currentA = getCurrent_mA() / 1000f;
-          float vBus = getBusVoltage() / 1000f;
-          return vBus * currentA * 1000f;
-        }
-    );
+    FloatSensorReading powerCalc = new FloatSensorReading("power_calculated", "mW", "Calculated power from V × I", 500f, true, 0f, 65535f, 2, () -> {
+      float currentA = getCurrent_mA() / 1000f;
+      float vBus = getBusVoltage() / 1000f;
+      return vBus * currentA * 1000f;
+    });
 
-    FloatSensorReading powerDelta = new FloatSensorReading(
-        "power_delta",
-        "mW",
-        "Difference between calculated and measured power",
-        50f,
-        true,
-        0f,
-        500f,
-        2,
-        () -> {
-          float calculated = getBusVoltage() / 1000f * getCurrent_mA();
-          float measured = getPower();
-          return Math.abs(calculated - measured);
-        }
-    );
+    FloatSensorReading powerDelta = new FloatSensorReading("power_delta", "mW", "Difference between calculated and measured power", 50f, true, 0f, 500f, 2, () -> {
+      float calculated = getBusVoltage() / 1000f * getCurrent_mA();
+      float measured = getPower();
+      return Math.abs(calculated - measured);
+    });
 
-    FloatSensorReading percentUsage = new FloatSensorReading(
-        "percent_usage",
-        "%",
-        "Load as percent of max expected power (24W)",
-        100f,
-        true,
-        0f,
-        100f,
-        1,
-        () -> {
-          float p = getPower();
-          return Math.min(100f, p / 24000f * 100f);
-        }
-    );
+    FloatSensorReading percentUsage = new FloatSensorReading("percent_usage", "%", "Load as percent of max expected power (24W)", 100f, true, 0f, 100f, 1, () -> {
+      float p = getPower();
+      return Math.min(100f, p / 24000f * 100f);
+    });
 
-    this.readings = generateSensorReadings(
-        List.of(
-            busVoltage,
-            shuntVoltage,
-            current,
-            power,
-            supplyVoltage,
-            powerCalc,
-            powerDelta,
-            percentUsage,
-            loadResistance
-        )
-    );
+    this.readings = generateSensorReadings(List.of(busVoltage, shuntVoltage, current, power, supplyVoltage, powerCalc, powerDelta, percentUsage, loadResistance));
   }
 
   public void initialize() throws IOException {
@@ -217,8 +108,7 @@ public class Ina219Sensor extends I2CDevice implements Sensor {
   public void configure() throws IOException {
     initialized = false;
     conversionReady = false;
-    int config = busVoltageRange.getValue() | gainMask.getValue() | adcResolution.getValue()
-        | shuntADCResolution.getValue() | operatingMode.getValue();
+    int config = busVoltageRange.getValue() | gainMask.getValue() | adcResolution.getValue() | shuntADCResolution.getValue() | operatingMode.getValue();
     writeDevice(Registers.CONFIGURATION, config);
     if ((readDevice(Registers.CONFIGURATION) & 0x7fff) != config) {
       throw new IOException("INA219 configuration readback mismatch");

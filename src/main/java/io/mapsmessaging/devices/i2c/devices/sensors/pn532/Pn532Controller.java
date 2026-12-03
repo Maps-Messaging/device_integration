@@ -33,7 +33,7 @@ public class Pn532Controller extends I2CDeviceController {
 
   private final Pn532Sensor sensor;
 
-  public Pn532Controller(){
+  public Pn532Controller() {
     sensor = null;
   }
 

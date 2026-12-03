@@ -32,11 +32,11 @@ import lombok.Getter;
 import java.io.IOException;
 import java.util.List;
 
-@SuppressWarnings({"java:S116","java:S100"})
+@SuppressWarnings({"java:S116", "java:S100"})
 public class Pmsa003iSensor extends I2CDevice implements Sensor {
   private static final String UNITS = "µg/m³";
   private static final String VOLUME_UNITS = "count/0.1L";
-  
+
   private final byte[] data;
   private final BufferedRegister pm1_0StandardRegister;
   private final BufferedRegister pm2_5StandardRegister;
@@ -77,22 +77,11 @@ public class Pmsa003iSensor extends I2CDevice implements Sensor {
     this.versionRegister = new BufferedRegister(this, 0x1c, 1, "Version", data);
     this.errorCodeRegister = new BufferedRegister(this, 0x1d, 1, "ErrorCode", data);
     lastRead = 0;
-    readings = generateSensorReadings(List.of(
-        new IntegerSensorReading("pm_1_0", UNITS, "Standard PM1.0 concentration", 10, true, 0, 0x7ffff, this::getPm1_0Standard),
-        new IntegerSensorReading("pm_2_5", UNITS, "Standard PM2.5 concentration", 15, true, 0, 0x7ffff, this::getPm2_5Standard),
-        new IntegerSensorReading("pm_10", UNITS, "Standard PM10 concentration", 20, true, 0, 0x7ffff, this::getPm10Standard),
+    readings = generateSensorReadings(List.of(new IntegerSensorReading("pm_1_0", UNITS, "Standard PM1.0 concentration", 10, true, 0, 0x7ffff, this::getPm1_0Standard), new IntegerSensorReading("pm_2_5", UNITS, "Standard PM2.5 concentration", 15, true, 0, 0x7ffff, this::getPm2_5Standard), new IntegerSensorReading("pm_10", UNITS, "Standard PM10 concentration", 20, true, 0, 0x7ffff, this::getPm10Standard),
 
-        new IntegerSensorReading("pm_1_0_atm", UNITS, "Atmospheric PM1.0 concentration", 10, true, 0, 0x7ffff, this::getPm1_0Atmospheric),
-        new IntegerSensorReading("pm_2_5_atm", UNITS, "Atmospheric PM2.5 concentration", 15, true, 0, 0x7ffff, this::getPm2_5Atmospheric),
-        new IntegerSensorReading("pm_10_atm", UNITS, "Atmospheric PM10 concentration", 20, true, 0, 0x7ffff, this::getPm10Atmospheric),
+        new IntegerSensorReading("pm_1_0_atm", UNITS, "Atmospheric PM1.0 concentration", 10, true, 0, 0x7ffff, this::getPm1_0Atmospheric), new IntegerSensorReading("pm_2_5_atm", UNITS, "Atmospheric PM2.5 concentration", 15, true, 0, 0x7ffff, this::getPm2_5Atmospheric), new IntegerSensorReading("pm_10_atm", UNITS, "Atmospheric PM10 concentration", 20, true, 0, 0x7ffff, this::getPm10Atmospheric),
 
-        new IntegerSensorReading("particles_gt_3", VOLUME_UNITS, "Particles > 0.3μm per 0.1L air", 500, true, 0, 0x7ffff, this::getParticlesLargerThan3),
-        new IntegerSensorReading("particles_gt_5", VOLUME_UNITS, "Particles > 0.5μm per 0.1L air", 300, true, 0, 0x7ffff, this::getParticlesLargerThan5),
-        new IntegerSensorReading("particles_gt_10", VOLUME_UNITS, "Particles > 1.0μm per 0.1L air", 150, true, 0, 0x7ffff, this::getParticlesLargerThan10),
-        new IntegerSensorReading("particles_gt_25", VOLUME_UNITS, "Particles > 2.5μm per 0.1L air", 80, true, 0, 0x7ffff, this::getParticlesLargerThan25),
-        new IntegerSensorReading("particles_gt_50", VOLUME_UNITS, "Particles > 5.0μm per 0.1L air", 40, true, 0, 0x7ffff, this::getParticlesLargerThan50),
-        new IntegerSensorReading("particles_gt_100", VOLUME_UNITS, "Particles > 10μm per 0.1L air", 20, true, 0, 0x7ffff, this::getParticlesLargerThan100)
-    ));
+        new IntegerSensorReading("particles_gt_3", VOLUME_UNITS, "Particles > 0.3μm per 0.1L air", 500, true, 0, 0x7ffff, this::getParticlesLargerThan3), new IntegerSensorReading("particles_gt_5", VOLUME_UNITS, "Particles > 0.5μm per 0.1L air", 300, true, 0, 0x7ffff, this::getParticlesLargerThan5), new IntegerSensorReading("particles_gt_10", VOLUME_UNITS, "Particles > 1.0μm per 0.1L air", 150, true, 0, 0x7ffff, this::getParticlesLargerThan10), new IntegerSensorReading("particles_gt_25", VOLUME_UNITS, "Particles > 2.5μm per 0.1L air", 80, true, 0, 0x7ffff, this::getParticlesLargerThan25), new IntegerSensorReading("particles_gt_50", VOLUME_UNITS, "Particles > 5.0μm per 0.1L air", 40, true, 0, 0x7ffff, this::getParticlesLargerThan50), new IntegerSensorReading("particles_gt_100", VOLUME_UNITS, "Particles > 10μm per 0.1L air", 20, true, 0, 0x7ffff, this::getParticlesLargerThan100)));
   }
 
   @Override

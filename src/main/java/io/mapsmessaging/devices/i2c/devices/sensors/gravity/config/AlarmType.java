@@ -23,8 +23,7 @@ import lombok.Getter;
 
 @Getter
 public enum AlarmType {
-  LOW_THRESHOLD((byte) 0x00),
-  HIGH_THRESHOLD((byte) 0x01);
+  LOW_THRESHOLD((byte) 0x00), HIGH_THRESHOLD((byte) 0x01);
 
   private final byte value;
 

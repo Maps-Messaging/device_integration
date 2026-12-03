@@ -63,17 +63,7 @@ public class Bh1750Sensor extends I2CDevice implements PowerManagement, Sensor, 
       initialise();
     }
 
-    FloatSensorReading luxReading = new FloatSensorReading(
-        "lux",
-        "lx",
-        "Illuminance measured by BH1750 sensor",
-        300.0f,
-        true,
-        0f,
-        65535f,
-        1,
-        this::getLux
-    );
+    FloatSensorReading luxReading = new FloatSensorReading("lux", "lx", "Illuminance measured by BH1750 sensor", 300.0f, true, 0f, 65535f, 1, this::getLux);
 
     readings = generateSensorReadings(generateSensorReadings(List.of(luxReading)));
   }

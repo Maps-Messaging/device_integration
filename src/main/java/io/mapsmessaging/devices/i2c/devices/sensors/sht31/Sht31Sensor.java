@@ -49,29 +49,9 @@ public class Sht31Sensor extends I2CDevice implements PowerManagement, Resetable
     periodicReadCommand = new PeriodicReadCommand(Repeatability.MEDIUM, Mps.MPS_1);
     readDataCommand = periodicReadCommand.getReadCommand();
 
-    FloatSensorReading temperature = new FloatSensorReading(
-        "Temperature",
-        "°C",
-        "Current Temperature",
-        24.2f,
-        true,
-        0.0f,
-        65.0f,
-        1,
-        this::getTemperature
-    );
+    FloatSensorReading temperature = new FloatSensorReading("Temperature", "°C", "Current Temperature", 24.2f, true, 0.0f, 65.0f, 1, this::getTemperature);
 
-    FloatSensorReading humidity = new FloatSensorReading(
-        "Humidity",
-        "%",
-        "Current Humidity",
-        50.1f,
-        true,
-        0.0f,
-        100.0f,
-        1,
-        this::getHumidity
-    );
+    FloatSensorReading humidity = new FloatSensorReading("Humidity", "%", "Current Humidity", 50.1f, true, 0.0f, 100.0f, 1, this::getHumidity);
 
     readings = generateSensorReadings(List.of(temperature, humidity));
 
@@ -122,12 +102,12 @@ public class Sht31Sensor extends I2CDevice implements PowerManagement, Resetable
     return DeviceType.SENSOR;
   }
 
-  public float getTemperature(){
+  public float getTemperature() {
     scanForChange();
     return readDataCommand.getTemperature();
   }
 
-  public float getHumidity(){
+  public float getHumidity() {
     scanForChange();
     return readDataCommand.getHumidity();
   }

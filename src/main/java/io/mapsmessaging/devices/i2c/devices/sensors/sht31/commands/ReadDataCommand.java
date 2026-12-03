@@ -25,10 +25,10 @@ import lombok.EqualsAndHashCode;
 
 @EqualsAndHashCode(callSuper = true)
 public class ReadDataCommand extends Command {
+  private final int nextReadingIntervalMillis;
   private float lastTemperature;
   private float lastHumidity;
   private long lastReadTime = 0;
-  private final int nextReadingIntervalMillis;
 
   // Retain the public constructor signature; repeatability is set by the periodic-measurement command, not the fetch command.
   @SuppressWarnings("java:S1172")
@@ -37,7 +37,7 @@ public class ReadDataCommand extends Command {
     nextReadingIntervalMillis = mps.getIntervalMillis();
   }
 
-  public synchronized void read(Sht31Sensor sensor,  AddressableDevice device) {
+  public synchronized void read(Sht31Sensor sensor, AddressableDevice device) {
     long now = System.currentTimeMillis();
     if ((now - lastReadTime) < nextReadingIntervalMillis) {
       return;

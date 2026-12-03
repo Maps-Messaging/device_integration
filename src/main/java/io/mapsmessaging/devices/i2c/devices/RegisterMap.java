@@ -35,7 +35,9 @@ public class RegisterMap {
     map = new LinkedHashMap<>();
   }
 
-  /** Exposes register metadata to the I2C configuration contract, not to message clients. */
+  /**
+   * Exposes register metadata to the I2C configuration contract, not to message clients.
+   */
   public List<Register> getRegisters() {
     return List.copyOf(map.values());
   }
@@ -72,10 +74,7 @@ public class RegisterMap {
     StringBuilder stringBuilder = new StringBuilder();
     List<Integer> addressList = new ArrayList<>(map.keySet());
     addressList.sort(Integer::compareTo);
-    int maxLength = map.values().stream()
-        .mapToInt(register -> register.getName().length())
-        .max()
-        .orElse(0);
+    int maxLength = map.values().stream().mapToInt(register -> register.getName().length()).max().orElse(0);
 
 
     for (Integer address : addressList) {

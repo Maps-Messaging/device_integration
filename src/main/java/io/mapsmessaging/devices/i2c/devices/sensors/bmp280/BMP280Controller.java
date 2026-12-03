@@ -38,6 +38,11 @@ public class BMP280Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  protected BMP280Controller(AddressableDevice device) throws IOException {
+    super(device);
+    sensor = new BMP280Sensor(device);
+  }
+
   @Override
   public String getName() {
     return "BMP280";
@@ -46,11 +51,6 @@ public class BMP280Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "Pressure and Temperature Module";
-  }
-
-  protected BMP280Controller(AddressableDevice device) throws IOException {
-    super(device);
-    sensor = new BMP280Sensor(device);
   }
 
   public I2CDevice getDevice() {

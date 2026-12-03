@@ -37,9 +37,7 @@ public class TapActiveStatusRegister extends SingleByteRegister {
 
   public List<TapActiveStatus> getTapActiveStatus() throws IOException {
     reload();
-    return Arrays.stream(TapActiveStatus.values())
-        .filter(tap -> (tap.getMask() & registerValue) != 0)
-        .toList();
+    return Arrays.stream(TapActiveStatus.values()).filter(tap -> (tap.getMask() & registerValue) != 0).toList();
   }
 
   @Override

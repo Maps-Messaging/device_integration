@@ -23,11 +23,7 @@ import lombok.Getter;
 
 @Getter
 public enum Alarm2Settings {
-  ONCE_PER_MINUTE(0b111, false),
-  MINUTES(0b110, false),
-  HOURS_MINUTES(0b100, false),
-  DAY_HOUR_MINUTE(0b000, true),
-  DATE_HOUR_MINUTE(0b000, false);
+  ONCE_PER_MINUTE(0b111, false), MINUTES(0b110, false), HOURS_MINUTES(0b100, false), DAY_HOUR_MINUTE(0b000, true), DATE_HOUR_MINUTE(0b000, false);
 
   private final int mask;
   @Getter

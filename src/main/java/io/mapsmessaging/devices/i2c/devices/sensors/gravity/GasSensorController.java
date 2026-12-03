@@ -64,8 +64,7 @@ public class GasSensorController extends I2CDeviceController {
         }
         Thread.sleep(100);
         byte[] response = new byte[9];
-        if (i2cDevice.readRegister(0, response, 0, response.length) != response.length
-            || (response[0] & 255) != 0xff || (response[1] & 255) != 0x86) {
+        if (i2cDevice.readRegister(0, response, 0, response.length) != response.length || (response[0] & 255) != 0xff || (response[1] & 255) != 0x86) {
           return false;
         }
         // Match DFRobot's checksum: two's complement of bytes one through six.
@@ -74,8 +73,7 @@ public class GasSensorController extends I2CDeviceController {
           checksum += response[index] & 255;
         }
         SensorType type = SensorType.getByType(response[4] & 255);
-        return (response[8] & 255) == (-checksum & 255)
-            && type != null && type != SensorType.UNKNOWN && (response[5] & 255) <= 2;
+        return (response[8] & 255) == (-checksum & 255) && type != null && type != SensorType.UNKNOWN && (response[5] & 255) <= 2;
       } catch (Pi4JException _) {
         return false;
       } catch (InterruptedException _) {

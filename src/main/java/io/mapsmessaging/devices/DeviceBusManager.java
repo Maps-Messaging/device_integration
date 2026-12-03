@@ -63,10 +63,7 @@ public class DeviceBusManager {
 
   private DeviceBusManager() {
     logger.log(DeviceLogMessage.BUS_MANAGER_STARTUP);
-    pi4j = Pi4J.newContextBuilder()
-        .noAutoDetect()
-        .add(new FFMDigitalInputProviderImpl(), new FFMDigitalOutputProviderImpl(), new FFMI2CProviderImpl(), new FFMSpiProviderImpl(), new FFMPwmProviderImpl())
-        .build();
+    pi4j = Pi4J.newContextBuilder().noAutoDetect().add(new FFMDigitalInputProviderImpl(), new FFMDigitalOutputProviderImpl(), new FFMI2CProviderImpl(), new FFMSpiProviderImpl(), new FFMPwmProviderImpl()).build();
     I2CProvider i2cProvider = pi4j.provider("ffm-i2c");
     String name = i2cProvider.getId();
     supportsLengthResponse = name.equalsIgnoreCase("ffm-i2c");
@@ -74,10 +71,9 @@ public class DeviceBusManager {
     logger.log(DeviceLogMessage.BUS_MANAGER_PROVIDER, name);
     i2cBusManager = new I2CBusManager[3];
     for (int x = 0; x < i2cBusManager.length; x++) {
-      if(x < i2cBusManager.length-1) {
+      if (x < i2cBusManager.length - 1) {
         i2cBusManager[x] = new I2CBusManager(pi4j, i2cProvider, x);
-      }
-      else{
+      } else {
         i2cBusManager[x] = new I2CMockBusManager(255);
       }
     }
@@ -106,16 +102,17 @@ public class DeviceBusManager {
     return Holder.INSTANCE;
   }
 
-  @SuppressWarnings("java:S1181") // At this point we could get anything from unsatisfied linking, bus errors, file errors, we just need to know its an error and continue
+  @SuppressWarnings("java:S1181")
+  // At this point we could get anything from unsatisfied linking, bus errors, file errors, we just need to know its an error and continue
   public boolean isAvailable() {
     boolean result = false;
-   try {
+    try {
       try (var i2c = pi4j.create(I2C.newConfigBuilder(pi4j).id("Test I2C").device(1).bus(1).build())) {
         i2c.getDevice();
         result = true;
       }
     } catch (Throwable _) {
-     // ignore
+      // ignore
     }
     return result;
   }

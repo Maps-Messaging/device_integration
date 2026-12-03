@@ -60,7 +60,8 @@ public abstract class Request {
 
   protected byte[] sendAndWaitForResponse(byte[] buf) {
     device.write(buf);
-    if (msDelay > 0) pause();
+    if (msDelay > 0)
+      pause();
     byte[] response = new byte[responseLength];
     if (responseLength > 0) {
       int read = device.read(response, 0, responseLength);

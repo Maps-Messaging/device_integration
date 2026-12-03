@@ -63,10 +63,7 @@ public class IntLatchRegister extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new IntLatchData(
-        getLatch(),
-        isResetFlagSet()
-    );
+    return new IntLatchData(getLatch(), isResetFlagSet());
   }
 
   @Override

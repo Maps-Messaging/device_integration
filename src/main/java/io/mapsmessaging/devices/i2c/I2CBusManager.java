@@ -24,8 +24,8 @@ import com.pi4j.io.i2c.I2C;
 import com.pi4j.io.i2c.I2CConfig;
 import com.pi4j.io.i2c.I2CImplementation;
 import com.pi4j.io.i2c.I2CProvider;
-import io.mapsmessaging.devices.DeviceController;
 import io.mapsmessaging.devices.ComputedDeviceRegistration;
+import io.mapsmessaging.devices.DeviceController;
 import io.mapsmessaging.devices.i2c.devices.demo.I2cDemoController;
 import io.mapsmessaging.devices.i2c.devices.sensors.sht31.commands.SoftResetCommand;
 import io.mapsmessaging.devices.impl.I2CDeviceImpl;
@@ -47,14 +47,13 @@ public class I2CBusManager {
 
   protected final Map<String, I2CDeviceController> knownDevices;
   protected final Map<Integer, List<I2CDeviceController>> mappedDevices;
-  private final Object lifecycleLock = new Object();
   protected final Map<String, DeviceController> activeDevices;
   protected final Map<Integer, I2C> physicalDevices;
-
-  private final Context pi4j;
-  private final I2CProvider i2cProvider;
   protected final int i2cBus;
   protected final boolean active;
+  private final Object lifecycleLock = new Object();
+  private final Context pi4j;
+  private final I2CProvider i2cProvider;
 
 
   protected I2CBusManager(int bus) {
@@ -83,7 +82,7 @@ public class I2CBusManager {
 
     ServiceLoader<I2CDeviceController> deviceEntries = ServiceLoader.load(I2CDeviceController.class);
     for (I2CDeviceController device : deviceEntries) {
-      if(!(device instanceof I2cDemoController)) {
+      if (!(device instanceof I2cDemoController)) {
         knownDevices.put(device.getName(), device);
         logger.log(DeviceLogMessage.I2C_BUS_LOADED_DEVICE, device.getName());
         int[] addressRange = device.getAddressRange();
@@ -93,6 +92,13 @@ public class I2CBusManager {
         }
       }
     }
+  }
+
+  private static I2CDeviceController unwrap(I2CDeviceController controller) {
+    while (controller instanceof I2CDeviceScheduler scheduler) {
+      controller = scheduler.getDeviceController();
+    }
+    return controller;
   }
 
   public I2CDeviceController configureDevice(int address, String name) throws IOException {
@@ -133,7 +139,8 @@ public class I2CBusManager {
             for (String registeredKey : new ArrayList<>(activeDevices.keySet())) {
               if (registeredKey.startsWith(key + "_")) {
                 DeviceController secondary = activeDevices.remove(registeredKey);
-                if (secondary != null) secondary.close();
+                if (secondary != null)
+                  secondary.close();
               }
             }
             activeDevices.remove(key, activeController);
@@ -153,13 +160,6 @@ public class I2CBusManager {
     }
   }
 
-  private static I2CDeviceController unwrap(I2CDeviceController controller) {
-    while (controller instanceof I2CDeviceScheduler scheduler) {
-      controller = scheduler.getDeviceController();
-    }
-    return controller;
-  }
-
   public I2CDeviceController get(String id) {
     return (I2CDeviceController) activeDevices.get(id);
   }
@@ -169,7 +169,8 @@ public class I2CBusManager {
   }
 
   public void scanForDevices(long pollDelay) throws InterruptedException {
-    if (!active) return;
+    if (!active)
+      return;
     List<Integer> foundDevices = findDevicesOnBus(pollDelay);
     for (Integer addr : foundDevices) {
       List<I2CDeviceController> devices = mappedDevices.get(addr);
@@ -231,20 +232,15 @@ public class I2CBusManager {
           // Ignore since we are simply looking for devices
         }
       }
-      if (pollDelay > 0) TimeUnit.MILLISECONDS.sleep(pollDelay);
+      if (pollDelay > 0)
+        TimeUnit.MILLISECONDS.sleep(pollDelay);
     }
     listDetected(found);
     return found;
   }
 
   private I2C createi2cDevice(int addr) {
-    I2CConfig i2cConfig = I2C.newConfigBuilder(pi4j)
-        .id("Device::" + Integer.toHexString(addr))
-        .description("Device::" + Integer.toHexString(addr))
-        .bus(i2cBus)
-        .i2cImplementation(I2CImplementation.DIRECT)
-        .device(addr)
-        .build();
+    I2CConfig i2cConfig = I2C.newConfigBuilder(pi4j).id("Device::" + Integer.toHexString(addr)).description("Device::" + Integer.toHexString(addr)).bus(i2cBus).i2cImplementation(I2CImplementation.DIRECT).device(addr).build();
     I2C device = i2cProvider.create(i2cConfig);
     physicalDevices.put(addr, device);
     return device;
@@ -265,7 +261,8 @@ public class I2CBusManager {
           TimeUnit.MILLISECONDS.sleep(1);
           byte[] response = new byte[9];
           int read = device.read(response);
-          if (read == 9) return true;
+          if (read == 9)
+            return true;
         }
         case 0x44 -> {
           SoftResetCommand command = new SoftResetCommand();
@@ -324,9 +321,7 @@ public class I2CBusManager {
   }
 
   public List<String> listDetected(List<Integer> found) {
-    List<Integer> activeList = activeDevices.values().stream()
-        .map(controller -> ((I2CDeviceController) controller).getMountedAddress())
-        .toList();
+    List<Integer> activeList = activeDevices.values().stream().map(controller -> ((I2CDeviceController) controller).getMountedAddress()).toList();
     int addr = 0;
     List<String> scanResult = new ArrayList<>();
     scanResult.add("I2C Device on bus " + i2cBus);

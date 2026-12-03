@@ -55,10 +55,7 @@ public class InterruptSet1Register extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new InterruptSet1Data(
-        isNewDataInterruptEnabled(),
-        isFreefallInterruptEnabled()
-    );
+    return new InterruptSet1Data(isNewDataInterruptEnabled(), isFreefallInterruptEnabled());
   }
 
   @Override

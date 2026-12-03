@@ -41,7 +41,7 @@ public class I2CMockBusManager extends I2CBusManager {
     ServiceLoader<I2CDeviceController> deviceEntries = ServiceLoader.load(I2CDeviceController.class);
 
     for (I2CDeviceController device : deviceEntries) {
-      if(device instanceof I2cDemoController) {
+      if (device instanceof I2cDemoController) {
         knownDevices.put(device.getName(), device);
         logger.log(DeviceLogMessage.I2C_BUS_LOADED_DEVICE, device.getName());
         int[] addressRange = device.getAddressRange();
@@ -56,7 +56,8 @@ public class I2CMockBusManager extends I2CBusManager {
 
   @Override
   public void scanForDevices(long pollDelay) throws InterruptedException {
-    if (!active) return;
+    if (!active)
+      return;
     List<Integer> foundDevices = new ArrayList<>(mappedDevices.keySet());
     for (Integer addr : foundDevices) {
       List<I2CDeviceController> devices = mappedDevices.get(addr);

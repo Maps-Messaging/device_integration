@@ -20,7 +20,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Map;
 
-/** Config-topic discovery and named command routing for I2C controllers. */
+/**
+ * Config-topic discovery and named command routing for I2C controllers.
+ */
 public final class I2CConfigurationContract {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -97,8 +99,7 @@ public final class I2CConfigurationContract {
     }
 
     JsonObject schema = schema(controller);
-    if ("SET_CONFIG".equals(command) && !registerUpdates(controller)
-        && (object(schema, "x-deviceStatic") != null || object(schema, "x-deviceConfiguration") != null)) {
+    if ("SET_CONFIG".equals(command) && !registerUpdates(controller) && (object(schema, "x-deviceStatic") != null || object(schema, "x-deviceConfiguration") != null)) {
       return cleanResponse(controller.updateDeviceConfiguration(withoutCommand(request)));
     }
     for (String extension : new String[]{"x-deviceCommand", "x-deviceWrite"}) {
@@ -142,7 +143,7 @@ public final class I2CConfigurationContract {
       throw new IOException("Config command requires parameters: " + register.getName());
     }
     try {
-      RegisterData updated = (RegisterData) MAPPER.treeToValue(content, current.getClass());
+      RegisterData updated = MAPPER.treeToValue(content, current.getClass());
       if (!register.fromData(updated)) {
         throw new IOException("Register rejected config command: " + register.getName());
       }
@@ -163,9 +164,7 @@ public final class I2CConfigurationContract {
       }
       JsonObject property = new JsonObject();
       JsonElement item = value.getValue();
-      property.addProperty("type", item.isJsonArray() ? "array" : item.isJsonObject() ? "object"
-          : item.isJsonPrimitive() && item.getAsJsonPrimitive().isBoolean() ? "boolean"
-          : item.isJsonPrimitive() && item.getAsJsonPrimitive().isNumber() ? "number" : "string");
+      property.addProperty("type", item.isJsonArray() ? "array" : item.isJsonObject() ? "object" : item.isJsonPrimitive() && item.getAsJsonPrimitive().isBoolean() ? "boolean" : item.isJsonPrimitive() && item.getAsJsonPrimitive().isNumber() ? "number" : "string");
       try {
         Field field = data.getClass().getDeclaredField(value.getKey());
         Class<?> type = field.getType();
@@ -206,8 +205,7 @@ public final class I2CConfigurationContract {
     }
   }
 
-  private static void describeSettings(JsonObject commands, JsonObject schema, String extension,
-                                       I2CDeviceController controller) {
+  private static void describeSettings(JsonObject commands, JsonObject schema, String extension, I2CDeviceController controller) {
     JsonObject definition = object(schema, extension);
     // Diagnostic/read-only configuration must not be advertised as writable.
     if (definition != null && !registerUpdates(controller)) {
@@ -215,8 +213,7 @@ public final class I2CConfigurationContract {
     }
   }
 
-  private static void addCommand(JsonObject commands, String name, JsonObject definition,
-                                 String selector, JsonObject root) {
+  private static void addCommand(JsonObject commands, String name, JsonObject definition, String selector, JsonObject root) {
     JsonObject descriptor = new JsonObject();
     descriptor.addProperty("description", name.replace('_', ' ').toLowerCase(Locale.ROOT));
     JsonObject parameters = definition.deepCopy();
@@ -262,8 +259,7 @@ public final class I2CConfigurationContract {
 
   private static boolean registerUpdates(I2CDeviceController controller) {
     try {
-      return controller.getClass().getMethod("updateDeviceConfiguration", byte[].class)
-          .getDeclaringClass() == I2CDeviceController.class;
+      return controller.getClass().getMethod("updateDeviceConfiguration", byte[].class).getDeclaringClass() == I2CDeviceController.class;
     } catch (NoSuchMethodException exception) {
       return false;
     }
@@ -271,16 +267,14 @@ public final class I2CConfigurationContract {
 
   private static boolean writable(Register register) {
     try {
-      return register.getClass().getMethod("fromData", RegisterData.class)
-          .getDeclaringClass() != Register.class;
+      return register.getClass().getMethod("fromData", RegisterData.class).getDeclaringClass() != Register.class;
     } catch (NoSuchMethodException exception) {
       return false;
     }
   }
 
   private static String registerCommand(Register register) {
-    return "SET_" + register.getName().replaceAll("[^A-Za-z0-9]+", "_")
-        .replaceAll("(?:^_|_$)", "").toUpperCase(Locale.ROOT);
+    return "SET_" + register.getName().replaceAll("[^A-Za-z0-9]+", "_").replaceAll("(?:^_|_$)", "").toUpperCase(Locale.ROOT);
   }
 
   private static JsonObject schema(I2CDeviceController controller) {
@@ -289,11 +283,12 @@ public final class I2CConfigurationContract {
   }
 
   private static JsonObject object(JsonObject parent, String key) {
-    return parent != null && parent.has(key) && parent.get(key).isJsonObject()
-        ? parent.getAsJsonObject(key) : null;
+    return parent != null && parent.has(key) && parent.get(key).isJsonObject() ? parent.getAsJsonObject(key) : null;
   }
 
-  /** A new named command never exposes Jackson type metadata in its response. */
+  /**
+   * A new named command never exposes Jackson type metadata in its response.
+   */
   private static byte[] cleanResponse(byte[] response) {
     try {
       JsonElement parsed = JsonParser.parseString(new String(response, StandardCharsets.UTF_8));

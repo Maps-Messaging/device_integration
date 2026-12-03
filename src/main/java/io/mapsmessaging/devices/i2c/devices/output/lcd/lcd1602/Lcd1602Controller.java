@@ -22,8 +22,8 @@ package io.mapsmessaging.devices.i2c.devices.output.lcd.lcd1602;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import io.mapsmessaging.devices.DeviceType;
 import io.mapsmessaging.devices.i2c.I2CDevice;
 import io.mapsmessaging.devices.i2c.I2CDeviceController;
@@ -132,8 +132,7 @@ public class Lcd1602Controller extends I2CDeviceController {
     int address = payload.path(FIELD_ADDRESS).asInt(0);
     Lcd1602Response response;
     switch (action) {
-      case READ -> response = new Lcd1602Response(SUCCESS,
-          display.readBlock(address, payload.path("length").asInt(0)));
+      case READ -> response = new Lcd1602Response(SUCCESS, display.readBlock(address, payload.path("length").asInt(0)));
       case WRITE -> {
         JsonNode data = payload.get(FIELD_DATA);
         if (data == null || data.isNull()) {
@@ -182,6 +181,7 @@ public class Lcd1602Controller extends I2CDeviceController {
     config.setDescription("LCD1602 accepts actions such as WRITE, CLEAR, READ. Data is a byte array.");
     return config;
   }
+
   private String buildSchema() {
     JsonObject writeSchema = new JsonObject();
     writeSchema.addProperty(FIELD_TYPE, TYPE_OBJECT);

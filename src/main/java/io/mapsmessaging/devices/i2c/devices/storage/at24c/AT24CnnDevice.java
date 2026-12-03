@@ -42,8 +42,7 @@ public class AT24CnnDevice extends I2CDevice implements Storage {
   @SuppressWarnings("java:S8433")
   public AT24CnnDevice(AddressableDevice device, int capacityBytes) {
     super(device, LoggerFactory.getLogger(AT24CnnDevice.class));
-    if (capacityBytes != 4096 && capacityBytes != 8192 && capacityBytes != 16384
-        && capacityBytes != 32768 && capacityBytes != 65536) {
+    if (capacityBytes != 4096 && capacityBytes != 8192 && capacityBytes != 16384 && capacityBytes != 32768 && capacityBytes != 65536) {
       throw new IllegalArgumentException("Unsupported AT24C EEPROM capacity in bytes: " + capacityBytes);
     }
     memorySize = capacityBytes;
@@ -78,7 +77,7 @@ public class AT24CnnDevice extends I2CDevice implements Storage {
   }
 
   @Override
-// Improved readBlock method for efficiency
+  // Improved readBlock method for efficiency
   public byte[] readBlock(int address, int length) throws IOException {
     checkRange(address, length);
     byte[] buffer = new byte[length];

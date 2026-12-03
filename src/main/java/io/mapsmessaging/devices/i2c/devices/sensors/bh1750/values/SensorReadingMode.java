@@ -24,8 +24,7 @@ import lombok.Getter;
 @Getter
 public enum SensorReadingMode {
 
-  CONTINUOUS(0b00010000),
-  ONE_TIME(0b00100000);
+  CONTINUOUS(0b00010000), ONE_TIME(0b00100000);
 
   private final int mask;
 

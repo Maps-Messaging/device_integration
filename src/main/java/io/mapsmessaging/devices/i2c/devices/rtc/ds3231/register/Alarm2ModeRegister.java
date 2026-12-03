@@ -33,11 +33,7 @@ public class Alarm2ModeRegister extends Register {
   private final HourRegister hourRegister;
   private final AlarmDayRegister dayRegister;
 
-  public Alarm2ModeRegister(
-      I2CDevice sensor,
-      MinutesRegister minutesRegister,
-      HourRegister hourRegister,
-      AlarmDayRegister dayRegister) {
+  public Alarm2ModeRegister(I2CDevice sensor, MinutesRegister minutesRegister, HourRegister hourRegister, AlarmDayRegister dayRegister) {
     super(sensor, 0x81, "");
     this.minutesRegister = minutesRegister;
     this.hourRegister = hourRegister;

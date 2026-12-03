@@ -22,6 +22,7 @@ package io.mapsmessaging.devices.i2c.devices.sensors.sen6x;
 import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.commands.Sen6xMeasurementManager;
 import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.data.MeasurementBlock;
 import io.mapsmessaging.devices.sensorreadings.ReadingSupplier;
+
 import java.io.IOException;
 import java.io.InterruptedIOException;
 
@@ -35,7 +36,9 @@ public class ResetMonitor {
     this.sen6xMeasurementManager = sen6xMeasurementManager;
   }
 
-  /** The sensor owns lifecycle changes; acquire its lock before the measurement-manager and device locks. */
+  /**
+   * The sensor owns lifecycle changes; acquire its lock before the measurement-manager and device locks.
+   */
   public MeasurementBlock read(ReadingSupplier<MeasurementBlock> reader) throws IOException {
     synchronized (sen6xSensor) {
       if (!sen6xSensor.isMeasurementRequested()) {

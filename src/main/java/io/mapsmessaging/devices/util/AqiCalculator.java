@@ -99,9 +99,7 @@ public class AqiCalculator {
 
 
   public static float computePm25Aqi(float pm25) {
-    return computeAqi(pm25,
-        new float[]{0f, 12f, 35.4f, 55.4f, 150.4f, 250.4f, 500f},
-        new int[]{0, 50, 100, 150, 200, 300, 500});
+    return computeAqi(pm25, new float[]{0f, 12f, 35.4f, 55.4f, 150.4f, 250.4f, 500f}, new int[]{0, 50, 100, 150, 200, 300, 500});
   }
 
   /**
@@ -109,9 +107,7 @@ public class AqiCalculator {
    * Caller should provide a suitably averaged PM10 value (not raw instantaneous).
    */
   public static float computePm10Aqi(float pm10) {
-    return computeAqi(pm10,
-        new float[]{0f, 54f, 154f, 254f, 354f, 424f, 604f},
-        new int[]{0, 50, 100, 150, 200, 300, 500});
+    return computeAqi(pm10, new float[]{0f, 54f, 154f, 254f, 354f, 424f, 604f}, new int[]{0, 50, 100, 150, 200, 300, 500});
   }
 
   /**
@@ -126,11 +122,11 @@ public class AqiCalculator {
   /**
    * Indoor GAS score (NOT AQI): maps VOC/NOx indices to a 0..500 severity score.
    * This is a heuristic score intended for indoor "gasiness", not regulatory AQI.
-   *
+   * <p>
    * Bands are intentionally simple and trend-friendly:
    * - VOC: 0-100 ok, 100-200 elevated, 200-300 high, 300-400 very high, 400+ extreme
    * - NOx: 0-10 low, 10-50 elevated, 50-150 high, 150-300 very high, 300+ extreme
-   *
+   * <p>
    * Returned score uses the same 0..500 range for easy UI alignment, but is NOT AQI.
    */
   public static float computeIndoorGasScoreFromSen66(float vocIndex, float noxIndex) {

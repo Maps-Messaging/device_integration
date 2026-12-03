@@ -42,18 +42,15 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 public abstract class DeviceController {
+  protected static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
   private final AtomicReference<UUID> uuid;
-
   @Getter
   @Setter
   private boolean raiseExceptionOnError = false;
 
-
   protected DeviceController() {
     uuid = new AtomicReference<>();
   }
-
-  protected static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
   public UUID getSchemaId() {
     UUID current = uuid.get();
@@ -69,17 +66,23 @@ public abstract class DeviceController {
   }
 
 
-  /** Existing physical controllers remain single-device unless they opt in. */
+  /**
+   * Existing physical controllers remain single-device unless they opt in.
+   */
   public boolean hasComputedDevices() {
     return false;
   }
 
-  /** Secondary controllers share the parent's acquisition instance. */
+  /**
+   * Secondary controllers share the parent's acquisition instance.
+   */
   public List<? extends DeviceController> getComputedDevices() {
     return List.of();
   }
 
-  /** Stable, controller-defined suffix for secondary registration, e.g. "change". */
+  /**
+   * Stable, controller-defined suffix for secondary registration, e.g. "change".
+   */
   public String getComputedDeviceSuffix() {
     return "";
   }
@@ -90,7 +93,9 @@ public abstract class DeviceController {
 
   public abstract SchemaConfig getSchema();
 
-  /** Describes available config-topic commands; non-command devices are read-only. */
+  /**
+   * Describes available config-topic commands; non-command devices are read-only.
+   */
   public byte[] getConfigEventDescription() throws IOException {
     JsonObject description = new JsonObject();
     description.addProperty("device", getName());

@@ -25,17 +25,8 @@ import java.util.Map;
 @SuppressWarnings("java:S6548") // yes it is a singleton
 public class PackageNameProcessor {
 
+  protected static final String[][] MAPPING = {{"io.mapsmessaging.devices.i2c.devices.sensors.", "#i2c_snr#"}, {"io.mapsmessaging.devices.i2c.devices.rtc.", "#i2c_rtc#"}, {"io.mapsmessaging.devices.i2c.devices.output.", "#i2c_out#"}, {"io.mapsmessaging.devices.i2c.devices.drivers.", "#i2c_drv#"}, {"io.mapsmessaging.devices.i2c.devices.storage.", "#i2c_str#"}, {"io.mapsmessaging.devices.spi.devices.", "#spi#"}, {"io.mapsmessaging.devices.onewire.devices.", "#1wire#"},};
   private static final String DATA_PACKAGE = ".data.";
-
-  protected static final String[][] MAPPING = {
-      {"io.mapsmessaging.devices.i2c.devices.sensors.", "#i2c_snr#"},
-      {"io.mapsmessaging.devices.i2c.devices.rtc.", "#i2c_rtc#"},
-      {"io.mapsmessaging.devices.i2c.devices.output.", "#i2c_out#"},
-      {"io.mapsmessaging.devices.i2c.devices.drivers.", "#i2c_drv#"},
-      {"io.mapsmessaging.devices.i2c.devices.storage.", "#i2c_str#"},
-      {"io.mapsmessaging.devices.spi.devices.", "#spi#"},
-      {"io.mapsmessaging.devices.onewire.devices.", "#1wire#"},
-  };
   private final Map<String, String> byPackageName;
 
   private PackageNameProcessor() {

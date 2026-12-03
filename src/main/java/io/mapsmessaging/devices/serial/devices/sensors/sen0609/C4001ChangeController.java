@@ -13,10 +13,13 @@ import io.mapsmessaging.devices.serial.SerialDeviceController;
 import io.mapsmessaging.devices.serial.devices.sensors.SerialDevice;
 import io.mapsmessaging.schemas.config.SchemaConfig;
 import io.mapsmessaging.schemas.config.impl.JsonSchemaConfig;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/** Independent change FIFO view, without serial-port or acquisition-thread ownership. */
+/**
+ * Independent change FIFO view, without serial-port or acquisition-thread ownership.
+ */
 public final class C4001ChangeController extends ComputedSerialDeviceController {
 
   private final C4001Sensor sensor;
@@ -25,10 +28,45 @@ public final class C4001ChangeController extends ComputedSerialDeviceController 
     this.sensor = sensor;
   }
 
-  @Override public String getComputedDeviceSuffix() { return "change"; }
-  @Override public String getName() { return "SEN0609_change"; }
-  @Override public String getDescription() { return "Significant C4001 radar observation changes"; }
-  @Override public DeviceType getType() { return DeviceType.SENSOR; }
+  private static void addCommand(JsonObject commands, String name, String parameter, String description) {
+    JsonObject operation = new JsonObject();
+    operation.addProperty("description", description);
+    JsonObject parameters = new JsonObject();
+    parameters.addProperty("type", "object");
+    JsonObject props = new JsonObject();
+    JsonObject value = new JsonObject();
+    value.addProperty("type", "number");
+    value.addProperty("exclusiveMinimum", 0);
+    value.addProperty("maximum", 100);
+    props.add(parameter, value);
+    parameters.add("properties", props);
+    JsonArray required = new JsonArray();
+    required.add(parameter);
+    parameters.add("required", required);
+    parameters.addProperty("additionalProperties", false);
+    operation.add("parameters", parameters);
+    commands.add(name, operation);
+  }
+
+  @Override
+  public String getComputedDeviceSuffix() {
+    return "change";
+  }
+
+  @Override
+  public String getName() {
+    return "SEN0609_change";
+  }
+
+  @Override
+  public String getDescription() {
+    return "Significant C4001 radar observation changes";
+  }
+
+  @Override
+  public DeviceType getType() {
+    return DeviceType.SENSOR;
+  }
 
   @Override
   public SerialDeviceController mount(SerialDevice device) throws IOException {
@@ -78,7 +116,8 @@ public final class C4001ChangeController extends ComputedSerialDeviceController 
   @Override
   protected byte[] readComputedState() {
     C4001Change change = sensor.changes().getData();
-    if (change == null) return null;
+    if (change == null)
+      return null;
     JsonObject result = new JsonObject();
     result.addProperty("hasData", true);
     result.add("change", gson.toJsonTree(change));
@@ -98,31 +137,12 @@ public final class C4001ChangeController extends ComputedSerialDeviceController 
     return convert(definition);
   }
 
-  private static void addCommand(JsonObject commands, String name, String parameter, String description) {
-    JsonObject operation = new JsonObject();
-    operation.addProperty("description", description);
-    JsonObject parameters = new JsonObject();
-    parameters.addProperty("type", "object");
-    JsonObject props = new JsonObject();
-    JsonObject value = new JsonObject();
-    value.addProperty("type", "number");
-    value.addProperty("exclusiveMinimum", 0);
-    value.addProperty("maximum", 100);
-    props.add(parameter, value);
-    parameters.add("properties", props);
-    JsonArray required = new JsonArray();
-    required.add(parameter);
-    parameters.add("required", required);
-    parameters.addProperty("additionalProperties", false);
-    operation.add("parameters", parameters);
-    commands.add(name, operation);
-  }
-
   @Override
   protected byte[] updateComputedConfiguration(byte[] payload) throws IOException {
     try {
       JsonObject request = JsonParser.parseString(new String(payload, StandardCharsets.UTF_8)).getAsJsonObject();
-      if (!request.has("command") || request.size() != 2) throw new IOException("Invalid C4001 change command");
+      if (!request.has("command") || request.size() != 2)
+        throw new IOException("Invalid C4001 change command");
       String command = request.get("command").getAsString();
       double value;
       switch (command) {
@@ -139,8 +159,8 @@ public final class C4001ChangeController extends ComputedSerialDeviceController 
       JsonObject response = new JsonObject();
       response.addProperty("status", "success");
       return convert(response);
-    } catch (IllegalStateException | UnsupportedOperationException | NullPointerException
-             | com.google.gson.JsonParseException | IllegalArgumentException exception) {
+    } catch (IllegalStateException | UnsupportedOperationException | NullPointerException | com.google.gson.JsonParseException |
+             IllegalArgumentException exception) {
       throw new IOException("Invalid radar change configuration", exception);
     }
   }

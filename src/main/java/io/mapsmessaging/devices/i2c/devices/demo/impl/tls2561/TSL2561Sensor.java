@@ -51,39 +51,11 @@ public class TSL2561Sensor extends I2CDevice implements PowerManagement, Sensor 
     irLightSim = new SimulatedIntValue(50, 20000, 15000, 300);
 
 
-    IntegerSensorReading full = new IntegerSensorReading(
-        "full",
-        "",
-        "Raw full-spectrum light reading from TSL2561",
-        32000,
-        true,
-        0,
-        0xFFFF,
-        this::getFull
-    );
+    IntegerSensorReading full = new IntegerSensorReading("full", "", "Raw full-spectrum light reading from TSL2561", 32000, true, 0, 0xFFFF, this::getFull);
 
-    IntegerSensorReading ir = new IntegerSensorReading(
-        "ir",
-        "",
-        "Raw infrared light reading from TSL2561",
-        15000,
-        true,
-        0,
-        0xFFFF,
-        this::getIr
-    );
+    IntegerSensorReading ir = new IntegerSensorReading("ir", "", "Raw infrared light reading from TSL2561", 15000, true, 0, 0xFFFF, this::getIr);
 
-    FloatSensorReading lux = new FloatSensorReading(
-        "lux",
-        "lx",
-        "Calculated illuminance (lux) from TSL2561 sensor",
-        550.0f,
-        true,
-        0f,
-        65535f,
-        1,
-        this::calculateLux
-    );
+    FloatSensorReading lux = new FloatSensorReading("lux", "lx", "Calculated illuminance (lux) from TSL2561 sensor", 550.0f, true, 0f, 65535f, 1, this::calculateLux);
 
     readings = List.of(full, ir, lux);
 

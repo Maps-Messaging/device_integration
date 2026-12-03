@@ -24,10 +24,7 @@ import lombok.Getter;
 @Getter
 public enum BlinkRate {
 
-  OFF(0),
-  TWO_HZ(1),
-  ONE_HZ(2),
-  HALF_HZ(3);
+  OFF(0), TWO_HZ(1), ONE_HZ(2), HALF_HZ(3);
 
   private final int rate;
 

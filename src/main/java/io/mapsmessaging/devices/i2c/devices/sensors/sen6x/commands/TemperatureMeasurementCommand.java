@@ -25,21 +25,11 @@ import java.io.IOException;
 public class TemperatureMeasurementCommand extends AbstractMeasurementCommand {
 
   public TemperatureMeasurementCommand(Sen6xMeasurementManager manager) {
-    super(
-        manager,
-        "temperature",
-        "°C",
-        "Ambient temperature",
-        25.0f,
-        true,
-        -10.0f,
-        60.0f,
-        2
-    );
+    super(manager, "temperature", "°C", "Ambient temperature", 25.0f, true, -10.0f, 60.0f, 2);
   }
 
   @Override
   public float getValue() throws IOException {
-    return manager.getMeasurementBlock().getTemperatureC();
+    return manager.getMeasurementBlock().temperatureC();
   }
 }

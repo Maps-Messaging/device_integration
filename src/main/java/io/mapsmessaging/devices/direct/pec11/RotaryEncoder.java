@@ -23,12 +23,7 @@ import io.mapsmessaging.devices.gpio.pin.BaseDigitalInput;
 
 public class RotaryEncoder {
   // based on [lastEncoded][encoded] lookup
-  private static final int[][] stateTable = {
-      {0, 1, 1, -1},
-      {-1, 0, 1, -1},
-      {-1, 1, 0, -1},
-      {-1, 1, 1, 0}
-  };
+  private static final int[][] stateTable = {{0, 1, 1, -1}, {-1, 0, 1, -1}, {-1, 1, 0, -1}, {-1, 1, 1, 0}};
 
   private final BaseDigitalInput inputA;
   private final BaseDigitalInput inputB;

@@ -99,29 +99,9 @@ public class Lps25Sensor extends I2CDevice implements Sensor, Resetable {
     pressureOffset = new PressureOffset(this);
     resolutionRegister = new ResolutionRegister(this);
 
-    FloatSensorReading pressureReading = new FloatSensorReading(
-        "pressure",
-        "hPa",
-        "Absolute pressure from LPS25 sensor",
-        1013.25f,
-        true,
-        260f,
-        1260f,
-        1,
-        this::getPressure
-    );
+    FloatSensorReading pressureReading = new FloatSensorReading("pressure", "hPa", "Absolute pressure from LPS25 sensor", 1013.25f, true, 260f, 1260f, 1, this::getPressure);
 
-    FloatSensorReading temperatureReading = new FloatSensorReading(
-        "temperature",
-        "°C",
-        "Temperature reading from LPS25 sensor",
-        25.0f,
-        true,
-        -30f,
-        70f,
-        1,
-        this::getTemperature
-    );
+    FloatSensorReading temperatureReading = new FloatSensorReading("temperature", "°C", "Temperature reading from LPS25 sensor", 25.0f, true, -30f, 70f, 1, this::getTemperature);
 
     readings = generateSensorReadings(List.of(pressureReading, temperatureReading));
 
@@ -197,8 +177,7 @@ public class Lps25Sensor extends I2CDevice implements Sensor, Resetable {
     if (counter > 20) {
       initialise();
     }
-    if (!control1.getDataRate().equals(DataRate.RATE_ONE_SHOT) &&
-        !statusRegister.isPressureDataAvailable()) {
+    if (!control1.getDataRate().equals(DataRate.RATE_ONE_SHOT) && !statusRegister.isPressureDataAvailable()) {
       counter++;
       if (!hasPressure) {
         throw new IOException("LPS25 pressure measurement is not ready");
@@ -214,8 +193,7 @@ public class Lps25Sensor extends I2CDevice implements Sensor, Resetable {
 
   //region Temperature Out Registers
   protected float getTemperature() throws IOException {
-    if (!control1.getDataRate().equals(DataRate.RATE_ONE_SHOT) &&
-        !statusRegister.isTemperatureDataAvailable()) {
+    if (!control1.getDataRate().equals(DataRate.RATE_ONE_SHOT) && !statusRegister.isTemperatureDataAvailable()) {
       if (!hasTemperature) {
         throw new IOException("LPS25 temperature measurement is not ready");
       }

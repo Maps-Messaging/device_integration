@@ -104,10 +104,6 @@ public class HourRegister extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new HourData(
-        isTopSet(),
-        getClock24Mode(),
-        isPM(),
-        getHours());
+    return new HourData(isTopSet(), getClock24Mode(), isPM(), getHours());
   }
 }

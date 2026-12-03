@@ -36,6 +36,11 @@ public class Scd41Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  public Scd41Controller(AddressableDevice device) throws IOException {
+    super(device);
+    sensor = new Scd41Sensor(device);
+  }
+
   @Override
   public String getName() {
     return "SCD-41";
@@ -44,11 +49,6 @@ public class Scd41Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "CO2 Sensor";
-  }
-
-  public Scd41Controller(AddressableDevice device) throws IOException {
-    super(device);
-    sensor = new Scd41Sensor(device);
   }
 
   public I2CDevice getDevice() {

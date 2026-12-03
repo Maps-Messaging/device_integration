@@ -32,9 +32,7 @@ public class HumidityMeasurement implements Measurement {
   private final HumidityCalibrationData humidityCalibrationData;
   private final TemperatureCalibrationData temperatureCalibrationData;
 
-  public HumidityMeasurement(BME688Sensor sensor,
-                             int index,
-                             CalibrationData calibrationData) {
+  public HumidityMeasurement(BME688Sensor sensor, int index, CalibrationData calibrationData) {
     humidityRegister = new ValueRegister(sensor, HUMIDITY_ADDRESS[index], "hum_" + index);
     this.humidityCalibrationData = calibrationData.getHumidityCalibrationData();
     this.temperatureCalibrationData = calibrationData.getTemperatureCalibrationData();
@@ -55,11 +53,7 @@ public class HumidityMeasurement implements Measurement {
 
     int tempScaled = ((tFine * 5) + 128) >> 8;
     int var1 = (humAdc - (parH1 * 16)) - (((tempScaled * parH3) / (100)) >> 1);
-    int var2 =
-        (parH2 *
-            (((tempScaled * parH4) / (100)) +
-                (((tempScaled * ((tempScaled * parH5) / (100))) >> 6) / (100)) +
-                (1 << 14))) >> 10;
+    int var2 = (parH2 * (((tempScaled * parH4) / (100)) + (((tempScaled * ((tempScaled * parH5) / (100))) >> 6) / (100)) + (1 << 14))) >> 10;
     int var3 = var1 * var2;
     int var4 = parH6 << 7;
     var4 = ((var4) + ((tempScaled * parH7) / (100))) >> 4;

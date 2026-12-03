@@ -36,6 +36,11 @@ public class Bh1750Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  public Bh1750Controller(AddressableDevice device) throws IOException {
+    super(device);
+    sensor = new Bh1750Sensor(device);
+  }
+
   @Override
   public String getName() {
     return "BH1750";
@@ -44,11 +49,6 @@ public class Bh1750Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "16bit Serial Output Type Ambient Light Sensor ";
-  }
-
-  public Bh1750Controller(AddressableDevice device) throws IOException {
-    super(device);
-    sensor = new Bh1750Sensor(device);
   }
 
   public I2CDevice getDevice() {

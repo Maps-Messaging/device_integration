@@ -97,29 +97,9 @@ public class Lps35Sensor extends I2CDevice implements Sensor, Resetable {
     control2Register = new Control2Register(this);
     control3Register = new Control3Register(this);
 
-    FloatSensorReading pressureReading = new FloatSensorReading(
-        "pressure",
-        "hPa",
-        "Absolute pressure from LPS35 sensor",
-        1013.25f,
-        true,
-        260f,
-        1260f,
-        0,
-        this::getPressure
-    );
+    FloatSensorReading pressureReading = new FloatSensorReading("pressure", "hPa", "Absolute pressure from LPS35 sensor", 1013.25f, true, 260f, 1260f, 0, this::getPressure);
 
-    FloatSensorReading temperatureReading = new FloatSensorReading(
-        "temperature",
-        "°C",
-        "Temperature reading from LPS35 sensor",
-        25.0f,
-        true,
-        -30f,
-        70f,
-        1,
-        this::getTemperature
-    );
+    FloatSensorReading temperatureReading = new FloatSensorReading("temperature", "°C", "Temperature reading from LPS35 sensor", 25.0f, true, -30f, 70f, 1, this::getTemperature);
 
     readings = generateSensorReadings(List.of(pressureReading, temperatureReading));
 

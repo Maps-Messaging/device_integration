@@ -23,10 +23,7 @@ import lombok.Getter;
 
 @Getter
 public enum ADCResolution {
-  RES_9BIT(0x0000),
-  RES_10BIT(0x0080),
-  RES_11BIT(0x0100),
-  RES_12BIT(0x0180);
+  RES_9BIT(0x0000), RES_10BIT(0x0080), RES_11BIT(0x0100), RES_12BIT(0x0180);
 
   private final int value;
 

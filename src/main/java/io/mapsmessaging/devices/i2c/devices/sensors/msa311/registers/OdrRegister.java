@@ -82,12 +82,7 @@ public class OdrRegister extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new OdrData(
-        getOdr(),
-        isXAxisDisabled(),
-        isYAxisDisabled(),
-        isZAxisDisabled()
-    );
+    return new OdrData(getOdr(), isXAxisDisabled(), isYAxisDisabled(), isZAxisDisabled());
   }
 
   @Override

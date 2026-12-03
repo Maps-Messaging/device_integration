@@ -67,33 +67,70 @@ public class Sen0642Sensor implements Device, Sensor {
   public Sen0642Sensor(SerialDevice serialPort) throws IOException {
     this.serialPort = serialPort;
     open();
-    List<SensorReading<?>> physicalList = List.of(
-        new FloatSensorReading(
-            "uvIrradiance",
-            "mW/cm²",
-            "Ultraviolet irradiance (SEN0642)",
-            1.23f,
-            true,
-            0.0f,
-            100.0f,
-            2,
-            this::getUvIrradiance
-        ),
-        new IntegerSensorReading(
-            "uvIndex",
-            "idx",
-            "Ultraviolet Index (SEN0642)",
-            3,
-            true,
-            MIN_UVI,
-            MAX_UVI,
-            this::getUvIndex
-        )
-    );
+    List<SensorReading<?>> physicalList = List.of(new FloatSensorReading("uvIrradiance", "mW/cm²", "Ultraviolet irradiance (SEN0642)", 1.23f, true, 0.0f, 100.0f, 2, this::getUvIrradiance), new IntegerSensorReading("uvIndex", "idx", "Ultraviolet Index (SEN0642)", 3, true, MIN_UVI, MAX_UVI, this::getUvIndex));
 
     readings = generateSensorReadings(physicalList);
 
   }
+
+  private static byte[] buildReadHoldingRegisterRequest(int deviceAddress, int startRegister, int registerCount) {
+    byte[] frame = new byte[8];
+    frame[0] = (byte) deviceAddress;
+    frame[1] = (byte) FUNCTION_READ_HOLDING_REGISTER;
+    frame[2] = (byte) ((startRegister >> 8) & 0xFF);
+    frame[3] = (byte) (startRegister & 0xFF);
+    frame[4] = (byte) ((registerCount >> 8) & 0xFF);
+    frame[5] = (byte) (registerCount & 0xFF);
+    appendCrc(frame, 6);
+    return frame;
+  }
+
+  private static byte[] buildWriteSingleRegisterRequest(int deviceAddress, int registerAddress, int value) {
+    byte[] frame = new byte[8];
+    frame[0] = (byte) deviceAddress;
+    frame[1] = (byte) FUNCTION_WRITE_SINGLE_REGISTER;
+    frame[2] = (byte) ((registerAddress >> 8) & 0xFF);
+    frame[3] = (byte) (registerAddress & 0xFF);
+    frame[4] = (byte) ((value >> 8) & 0xFF);
+    frame[5] = (byte) (value & 0xFF);
+    appendCrc(frame, 6);
+    return frame;
+  }
+
+  private static void appendCrc(byte[] frame, int lengthWithoutCrc) {
+    int crcValue = computeCrc16(frame, 0, lengthWithoutCrc);
+    frame[lengthWithoutCrc] = (byte) (crcValue & 0xFF);
+    frame[lengthWithoutCrc + 1] = (byte) ((crcValue >> 8) & 0xFF);
+  }
+
+  private static boolean checkCrc(byte[] frame) {
+    if (frame.length < 3) {
+      return false;
+    }
+    int lengthWithoutCrc = frame.length - 2;
+    int expectedCrc = computeCrc16(frame, 0, lengthWithoutCrc);
+    int receivedCrc = (frame[lengthWithoutCrc] & 0xFF) | ((frame[lengthWithoutCrc + 1] & 0xFF) << 8);
+    return expectedCrc == receivedCrc;
+  }
+
+  private static int computeCrc16(byte[] data, int offset, int length) {
+    int crcValue = 0xFFFF;
+    for (int index = 0; index < length; index++) {
+      crcValue ^= (data[offset + index] & 0xFF);
+      for (int bitIndex = 0; bitIndex < 8; bitIndex++) {
+        if ((crcValue & 0x0001) != 0) {
+          crcValue = (crcValue >>> 1) ^ 0xA001;
+        } else {
+          crcValue = (crcValue >>> 1);
+        }
+      }
+    }
+    return crcValue & 0xFFFF;
+  }
+
+  // -------------------------------------------------------------------------
+  // Configuration
+  // -------------------------------------------------------------------------
 
   @Override
   public String getName() {
@@ -104,6 +141,10 @@ public class Sen0642Sensor implements Device, Sensor {
   public String getDescription() {
     return "DFRobot SEN0642 UV sensor (UART/Modbus)";
   }
+
+  // -------------------------------------------------------------------------
+  // High-level sensor operations
+  // -------------------------------------------------------------------------
 
   @Override
   public DeviceType getType() {
@@ -125,10 +166,6 @@ public class Sen0642Sensor implements Device, Sensor {
     }
   }
 
-  // -------------------------------------------------------------------------
-  // Configuration
-  // -------------------------------------------------------------------------
-
   public void setDeviceAddressInClient(int deviceAddress) {
     if (deviceAddress < MIN_DEVICE_ADDRESS || deviceAddress > MAX_DEVICE_ADDRESS) {
       throw new IllegalArgumentException("Device address must be between 1 and 254");
@@ -139,10 +176,6 @@ public class Sen0642Sensor implements Device, Sensor {
   public void setResponseTimeout(Duration responseTimeout) {
     this.responseTimeout = Objects.requireNonNull(responseTimeout, "responseTimeout");
   }
-
-  // -------------------------------------------------------------------------
-  // High-level sensor operations
-  // -------------------------------------------------------------------------
 
   /**
    * UV irradiance in mW/cm².
@@ -174,6 +207,10 @@ public class Sen0642Sensor implements Device, Sensor {
   public int getDeviation() throws IOException {
     return readSingleRegister(REGISTER_DEVIATION);
   }
+
+  // -------------------------------------------------------------------------
+  // Low-level Modbus helpers
+  // -------------------------------------------------------------------------
 
   /**
    * Set deviation value (W/m²) in register 0x0052.
@@ -223,10 +260,6 @@ public class Sen0642Sensor implements Device, Sensor {
     writeSingleRegister(REGISTER_BAUD_RATE, baudRate.getRegisterValue());
   }
 
-  // -------------------------------------------------------------------------
-  // Low-level Modbus helpers
-  // -------------------------------------------------------------------------
-
   private int readSingleRegister(int registerAddress) throws IOException {
     byte[] request = buildReadHoldingRegisterRequest(deviceAddress, registerAddress, 1);
     byte[] response = sendAndReceive(request, 7);
@@ -243,6 +276,10 @@ public class Sen0642Sensor implements Device, Sensor {
     return (highByte << 8) | lowByte;
   }
 
+  // -------------------------------------------------------------------------
+  // CRC16 (Modbus) helpers: polynomial 0xA001, low-byte first
+  // -------------------------------------------------------------------------
+
   private void writeSingleRegister(int registerAddress, int value) throws IOException {
     if ((value & 0xFFFF0000) != 0) {
       throw new IllegalArgumentException("Register value must be 16-bit");
@@ -253,8 +290,7 @@ public class Sen0642Sensor implements Device, Sensor {
 
     validateCommonResponse(response, FUNCTION_WRITE_SINGLE_REGISTER);
 
-    if (response[2] != request[2] || response[3] != request[3]
-        || response[4] != request[4] || response[5] != request[5]) {
+    if (response[2] != request[2] || response[3] != request[3] || response[4] != request[4] || response[5] != request[5]) {
       throw new IOException("Write response does not echo register/value");
     }
   }
@@ -315,78 +351,12 @@ public class Sen0642Sensor implements Device, Sensor {
     return buffer;
   }
 
-  private static byte[] buildReadHoldingRegisterRequest(int deviceAddress,
-                                                        int startRegister,
-                                                        int registerCount) {
-    byte[] frame = new byte[8];
-    frame[0] = (byte) deviceAddress;
-    frame[1] = (byte) FUNCTION_READ_HOLDING_REGISTER;
-    frame[2] = (byte) ((startRegister >> 8) & 0xFF);
-    frame[3] = (byte) (startRegister & 0xFF);
-    frame[4] = (byte) ((registerCount >> 8) & 0xFF);
-    frame[5] = (byte) (registerCount & 0xFF);
-    appendCrc(frame, 6);
-    return frame;
-  }
-
-  private static byte[] buildWriteSingleRegisterRequest(int deviceAddress,
-                                                        int registerAddress,
-                                                        int value) {
-    byte[] frame = new byte[8];
-    frame[0] = (byte) deviceAddress;
-    frame[1] = (byte) FUNCTION_WRITE_SINGLE_REGISTER;
-    frame[2] = (byte) ((registerAddress >> 8) & 0xFF);
-    frame[3] = (byte) (registerAddress & 0xFF);
-    frame[4] = (byte) ((value >> 8) & 0xFF);
-    frame[5] = (byte) (value & 0xFF);
-    appendCrc(frame, 6);
-    return frame;
-  }
-
-  // -------------------------------------------------------------------------
-  // CRC16 (Modbus) helpers: polynomial 0xA001, low-byte first
-  // -------------------------------------------------------------------------
-
-  private static void appendCrc(byte[] frame, int lengthWithoutCrc) {
-    int crcValue = computeCrc16(frame, 0, lengthWithoutCrc);
-    frame[lengthWithoutCrc] = (byte) (crcValue & 0xFF);
-    frame[lengthWithoutCrc + 1] = (byte) ((crcValue >> 8) & 0xFF);
-  }
-
-  private static boolean checkCrc(byte[] frame) {
-    if (frame.length < 3) {
-      return false;
-    }
-    int lengthWithoutCrc = frame.length - 2;
-    int expectedCrc = computeCrc16(frame, 0, lengthWithoutCrc);
-    int receivedCrc = (frame[lengthWithoutCrc] & 0xFF)
-        | ((frame[lengthWithoutCrc + 1] & 0xFF) << 8);
-    return expectedCrc == receivedCrc;
-  }
-
-  private static int computeCrc16(byte[] data, int offset, int length) {
-    int crcValue = 0xFFFF;
-    for (int index = 0; index < length; index++) {
-      crcValue ^= (data[offset + index] & 0xFF);
-      for (int bitIndex = 0; bitIndex < 8; bitIndex++) {
-        if ((crcValue & 0x0001) != 0) {
-          crcValue = (crcValue >>> 1) ^ 0xA001;
-        } else {
-          crcValue = (crcValue >>> 1);
-        }
-      }
-    }
-    return crcValue & 0xFFFF;
-  }
-
   // -------------------------------------------------------------------------
   // Baud rate enum mapped to register 0x07D1 values
   // -------------------------------------------------------------------------
 
   public enum BaudRate {
-    BPS_2400(0, 2400),
-    BPS_4800(1, 4800),
-    BPS_9600(2, 9600);
+    BPS_2400(0, 2400), BPS_4800(1, 4800), BPS_9600(2, 9600);
 
     private final int registerValue;
     private final int bitsPerSecond;
@@ -396,14 +366,6 @@ public class Sen0642Sensor implements Device, Sensor {
       this.bitsPerSecond = bitsPerSecond;
     }
 
-    public int getRegisterValue() {
-      return registerValue;
-    }
-
-    public int getBitsPerSecond() {
-      return bitsPerSecond;
-    }
-
     public static BaudRate fromRegisterValue(int value) {
       for (BaudRate baudRate : values()) {
         if (baudRate.registerValue == value) {
@@ -411,6 +373,14 @@ public class Sen0642Sensor implements Device, Sensor {
         }
       }
       throw new IllegalArgumentException("Unsupported baud rate register value: " + value);
+    }
+
+    public int getRegisterValue() {
+      return registerValue;
+    }
+
+    public int getBitsPerSecond() {
+      return bitsPerSecond;
     }
   }
 }

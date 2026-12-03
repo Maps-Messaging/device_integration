@@ -7,7 +7,9 @@ package io.mapsmessaging.devices.serial;
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Logical child: it must not open, read, or close the parent's physical serial port. */
+/**
+ * Logical child: it must not open, read, or close the parent's physical serial port.
+ */
 public abstract class ComputedSerialDeviceController extends SerialDeviceController {
   private final AtomicBoolean computedClosed = new AtomicBoolean();
 
@@ -16,10 +18,13 @@ public abstract class ComputedSerialDeviceController extends SerialDeviceControl
   }
 
   protected final void requireComputedOpen() throws IOException {
-    if (computedClosed.get()) throw new IOException("Computed serial device is closed: " + getName());
+    if (computedClosed.get())
+      throw new IOException("Computed serial device is closed: " + getName());
   }
 
-  /** Read and consume only this endpoint's FIFO; never perform physical device I/O. */
+  /**
+   * Read and consume only this endpoint's FIFO; never perform physical device I/O.
+   */
   protected abstract byte[] readComputedState() throws IOException;
 
   @Override
@@ -40,7 +45,9 @@ public abstract class ComputedSerialDeviceController extends SerialDeviceControl
     return updateComputedConfiguration(payload);
   }
 
-  /** Secondary configuration is opt-in and must not modify physical ownership. */
+  /**
+   * Secondary configuration is opt-in and must not modify physical ownership.
+   */
   protected byte[] updateComputedConfiguration(byte[] payload) throws IOException {
     throw new IOException("Computed device is read-only: " + getName());
   }

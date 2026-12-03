@@ -51,8 +51,10 @@ public class ReadingModeRegister extends Register {
   public void setResolutionMode(ResolutionMode mode) throws IOException {
     resolutionMode = mode;
     int val = 0;
-    if (resolutionMode != null) val = resolutionMode.getMask();
-    if (sensorReading != null) val = val | sensorReading.getMask();
+    if (resolutionMode != null)
+      val = resolutionMode.getMask();
+    if (sensorReading != null)
+      val = val | sensorReading.getMask();
     sensor.write(val);
   }
 
@@ -84,8 +86,10 @@ public class ReadingModeRegister extends Register {
   @Override
   public String toString(int length) {
     int val = 0;
-    if (resolutionMode != null) val = resolutionMode.getMask();
-    if (sensorReading != null) val = val | sensorReading.getMask();
+    if (resolutionMode != null)
+      val = resolutionMode.getMask();
+    if (sensorReading != null)
+      val = val | sensorReading.getMask();
     return displayRegister(length, getAddress(), val);
   }
 }

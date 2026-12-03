@@ -57,10 +57,7 @@ public class CalibrationStatusRegister extends SingleByteRegister {
   }
 
   public boolean isCalibrated() throws IOException {
-    return getGryoscope() == CalibrationStatus.FULLY_CALIBRATED &&
-        getAccelerometer() == CalibrationStatus.FULLY_CALIBRATED &&
-        getMagnetometer() == CalibrationStatus.FULLY_CALIBRATED &&
-        getSystem() == CalibrationStatus.FULLY_CALIBRATED;
+    return getGryoscope() == CalibrationStatus.FULLY_CALIBRATED && getAccelerometer() == CalibrationStatus.FULLY_CALIBRATED && getMagnetometer() == CalibrationStatus.FULLY_CALIBRATED && getSystem() == CalibrationStatus.FULLY_CALIBRATED;
   }
 
   private CalibrationStatus getStatus(int val) {
@@ -74,14 +71,7 @@ public class CalibrationStatusRegister extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new CalibrationStatusDate(
-        getName(),
-        getSystem(),
-        getGryoscope(),
-        getAccelerometer(),
-        getMagnetometer(),
-        isCalibrated()
-    );
+    return new CalibrationStatusDate(getName(), getSystem(), getGryoscope(), getAccelerometer(), getMagnetometer(), isCalibrated());
   }
 
   private void check() throws IOException {

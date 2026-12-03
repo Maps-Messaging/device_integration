@@ -19,12 +19,7 @@
 
 package io.mapsmessaging.devices.i2c;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
-import com.google.gson.JsonObject;
+import com.google.gson.*;
 import io.mapsmessaging.devices.DeviceController;
 import io.mapsmessaging.devices.deviceinterfaces.RegisterData;
 import io.mapsmessaging.devices.deviceinterfaces.Sensor;
@@ -42,17 +37,14 @@ import java.util.Map;
 @Getter
 @Setter
 public abstract class I2CDeviceController extends DeviceController {
+  protected static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
   private static final String SCHEMA_PROPERTIES = "properties";
-
   @Getter
   @Setter
   private static boolean timestampReadings = true;
-
-  protected static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-
-  private boolean closed;
   private final int mountedAddress;
   private final SerialisationHelper serialisationHelper = new SerialisationHelper();
+  private boolean closed;
 
   protected I2CDeviceController() {
     this(null);
@@ -81,7 +73,7 @@ public abstract class I2CDeviceController extends DeviceController {
   @Override
   public String buildSchema(Sensor sensor, JsonObject additionalValues) {
     if (sensor == null) {
-      return buildSchema((Sensor) null);
+      return buildSchema(null);
     }
     return normalizeStateSchema(super.buildSchema(sensor, additionalValues));
   }
@@ -108,8 +100,7 @@ public abstract class I2CDeviceController extends DeviceController {
       if (value.has(SCHEMA_PROPERTIES) && value.get(SCHEMA_PROPERTIES).isJsonObject()) {
         normalizeReadingProperties(value);
       }
-      String type = value.has("type") && value.get("type").isJsonPrimitive()
-          ? value.get("type").getAsString() : "";
+      String type = value.has("type") && value.get("type").isJsonPrimitive() ? value.get("type").getAsString() : "";
       if (!"string".equals(type) || value.has("format")) {
         JsonObject error = new JsonObject();
         error.addProperty("type", "string");
@@ -173,12 +164,16 @@ public abstract class I2CDeviceController extends DeviceController {
     return "{}".getBytes();
   }
 
-  /** Config-topic capability description; direct legacy configuration access is unchanged. */
+  /**
+   * Config-topic capability description; direct legacy configuration access is unchanged.
+   */
   public byte[] getConfigEventDescription() throws IOException {
     return I2CConfigurationContract.describe(this);
   }
 
-  /** Routes config-topic named commands to existing device operations. */
+  /**
+   * Routes config-topic named commands to existing device operations.
+   */
   public byte[] executeConfigCommand(byte[] payload) throws IOException {
     return I2CConfigurationContract.dispatch(this, payload);
   }
@@ -195,7 +190,7 @@ public abstract class I2CDeviceController extends DeviceController {
 
   public abstract I2CDevice getDevice();
 
-  protected byte[] emptyJson(){
+  protected byte[] emptyJson() {
     return "{}".getBytes(StandardCharsets.UTF_8);
   }
 }

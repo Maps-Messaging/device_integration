@@ -23,13 +23,7 @@ import lombok.Getter;
 
 @Getter
 public enum SystemStatus {
-  IDLE("System idle"),
-  ERROR("System Error"),
-  INITIALIZING_PERIPHERALS("Initializing peripherals"),
-  SYSTEM_INITIALIZATION("System Initialization"),
-  EXECUTING_SELFTEST("Executing selftest"),
-  SENSOR_FUSION_RUNNING("Sensor fusion algorithm running"),
-  SYSTEM_RUNNING_WITHOUT_FUSION("System running without fusion algorithm");
+  IDLE("System idle"), ERROR("System Error"), INITIALIZING_PERIPHERALS("Initializing peripherals"), SYSTEM_INITIALIZATION("System Initialization"), EXECUTING_SELFTEST("Executing selftest"), SENSOR_FUSION_RUNNING("Sensor fusion algorithm running"), SYSTEM_RUNNING_WITHOUT_FUSION("System running without fusion algorithm");
 
   private final String description;
 

@@ -23,9 +23,7 @@ import lombok.Getter;
 
 @Getter
 public enum CalibrationStatus {
-  NOT_CALIBRATED((byte) 0b00),
-  FULLY_CALIBRATED((byte) 0b11),
-  UNKNOWN((byte) 0b10);
+  NOT_CALIBRATED((byte) 0b00), FULLY_CALIBRATED((byte) 0b11), UNKNOWN((byte) 0b10);
 
   private final byte mask;
 

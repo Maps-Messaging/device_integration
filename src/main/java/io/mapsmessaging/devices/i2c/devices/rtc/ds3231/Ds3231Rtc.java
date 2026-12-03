@@ -23,20 +23,7 @@ import io.mapsmessaging.devices.DeviceType;
 import io.mapsmessaging.devices.deviceinterfaces.Clock;
 import io.mapsmessaging.devices.deviceinterfaces.Sensor;
 import io.mapsmessaging.devices.i2c.I2CDevice;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.AgingRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.Alarm1ModeRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.Alarm2ModeRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.AlarmDayRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.ControlRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.HourRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.MinutesRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.MonthDayRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.MonthRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.SecondsRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.StatusRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.TemperatureRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.WeekDayRegister;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.YearRegister;
+import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.register.*;
 import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.values.Alarm1Settings;
 import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.values.Alarm2Settings;
 import io.mapsmessaging.devices.impl.AddressableDevice;
@@ -101,6 +88,7 @@ public class Ds3231Rtc extends I2CDevice implements Clock, Sensor {
   @Getter
   private final List<SensorReading<?>> readings;
   private boolean temperatureInitialized;
+
   public Ds3231Rtc(AddressableDevice device) throws IOException {
     super(device, LoggerFactory.getLogger(Ds3231Rtc.class));
     secondsRegister = new SecondsRegister(this, 0x0, "SECONDS");
@@ -128,51 +116,38 @@ public class Ds3231Rtc extends I2CDevice implements Clock, Sensor {
     alarm1ModeRegister = new Alarm1ModeRegister(this, alarm1Seconds, alarm1Minutes, alarm1Hours, alarm1DayRegister);
     alarm2ModeRegister = new Alarm2ModeRegister(this, alarm2Minutes, alarm2Hours, alarm2DayRegister);
 
-    SensorReading<Float> temperature = new FloatSensorReading(
-        "temperature",
-        "°C",
-        "Temperature reading from DS3231 RTC",
-        25.0f,
-        true,
-        -10f,
-        60f,
-        1,
-        this::getTemperature
-    );
+    SensorReading<Float> temperature = new FloatSensorReading("temperature", "°C", "Temperature reading from DS3231 RTC", 25.0f, true, -10f, 60f, 1, this::getTemperature);
 
-    SensorReading<LocalDateTime> dateTime = new LocalDateTimeSensorReading(
-        "date",
-        "UTC",
-        "Timestamp from DS3231 RTC",
-        LocalDateTime.of(2024, java.time.Month.JANUARY, 1, 0, 0),
-        true,
-        this::getDateTime
-    );
+    SensorReading<LocalDateTime> dateTime = new LocalDateTimeSensorReading("date", "UTC", "Timestamp from DS3231 RTC", LocalDateTime.of(2024, java.time.Month.JANUARY, 1, 0, 0), true, this::getDateTime);
 
 
     readings = List.of(temperature, dateTime);
   }
 
   public static boolean detect(AddressableDevice i2cDevice) throws IOException {
-    if (i2cDevice.getDevice() != 0x68) return false;
+    if (i2cDevice.getDevice() != 0x68)
+      return false;
     try {
       byte[] data = new byte[19];
       if (i2cDevice.readRegister(0, data, 0, data.length) != data.length) {
         throw new IOException("Incomplete DS3231 detection response");
       }
-      if (!validBcd(data[0] & 0xff, 0, 59) || !validBcd(data[1] & 0xff, 0, 59)) return false;
+      if (!validBcd(data[0] & 0xff, 0, 59) || !validBcd(data[1] & 0xff, 0, 59))
+        return false;
       int hour = data[2] & 0xff;
-      if ((hour & 0x80) != 0) return false;
+      if ((hour & 0x80) != 0)
+        return false;
       if ((hour & 0x40) == 0) {
-        if (!validBcd(hour, 0, 23)) return false;
-      } else if (!validBcd(hour & 0x1f, 1, 12)) return false;
+        if (!validBcd(hour, 0, 23))
+          return false;
+      } else if (!validBcd(hour & 0x1f, 1, 12))
+        return false;
       int weekday = data[3] & 0xff;
       int date = data[4] & 0xff;
       int month = data[5] & 0xff;
       int year = data[6] & 0xff;
-      if (weekday < 1 || weekday > 7 || !validBcd(date, 1, 31)
-          || (month & 0x60) != 0 || !validBcd(month & 0x1f, 1, 12) || !validBcd(year, 0, 99)
-          || (data[15] & 0x70) != 0 || (data[18] & 0x3f) != 0) return false;
+      if (weekday < 1 || weekday > 7 || !validBcd(date, 1, 31) || (month & 0x60) != 0 || !validBcd(month & 0x1f, 1, 12) || !validBcd(year, 0, 99) || (data[15] & 0x70) != 0 || (data[18] & 0x3f) != 0)
+        return false;
       if (!validDate(date, month, year)) {
         return false;
       }
@@ -204,8 +179,7 @@ public class Ds3231Rtc extends I2CDevice implements Clock, Sensor {
   }
 
   private static boolean validBcd(int value, int minimum, int maximum) {
-    return (value & 0x0f) <= 9 && ((value >> 4) & 0x0f) <= 9
-        && fromBcd(value) >= minimum && fromBcd(value) <= maximum;
+    return (value & 0x0f) <= 9 && ((value >> 4) & 0x0f) <= 9 && fromBcd(value) >= minimum && fromBcd(value) <= maximum;
   }
 
   private static int fromBcd(int value) {

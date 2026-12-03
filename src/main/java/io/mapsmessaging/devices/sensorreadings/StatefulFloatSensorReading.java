@@ -40,19 +40,7 @@ public class StatefulFloatSensorReading extends NumericSensorReading<Float> {
   private final Deque<TimedFloatSample> samples;
 
   @SuppressWarnings("java:S107") // Preserve the public sensor metadata constructor.
-  public StatefulFloatSensorReading(
-      String name,
-      String unit,
-      String description,
-      Float example,
-      boolean readOnly,
-      float min,
-      float max,
-      int precision,
-      ReadingSupplier<Float> sourceSupplier,
-      int maxSamples,
-      long windowMillis,
-      RollingComputation computation) {
+  public StatefulFloatSensorReading(String name, String unit, String description, Float example, boolean readOnly, float min, float max, int precision, ReadingSupplier<Float> sourceSupplier, int maxSamples, long windowMillis, RollingComputation computation) {
 
     super(name, unit, description, example, readOnly, min, max, new SelfSupplier());
     SelfSupplier selfSupplier = (SelfSupplier) getSupplier();

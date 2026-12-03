@@ -24,22 +24,12 @@ import java.io.IOException;
 public class HchoMeasurementCommand extends AbstractMeasurementCommand {
 
   public HchoMeasurementCommand(Sen6xMeasurementManager manager) {
-    super(
-        manager,
-        "hcho",
-        "ppb",
-        "Formaldehyde concentration",
-        0.0f,
-        true,
-        0.0f,
-        500.0f,
-        2
-    );
+    super(manager, "hcho", "ppb", "Formaldehyde concentration", 0.0f, true, 0.0f, 500.0f, 2);
   }
 
   @Override
   public float getValue() throws IOException {
-    return manager.getMeasurementBlock().getHchoPpb();
+    return manager.getMeasurementBlock().hchoPpb();
   }
 }
 

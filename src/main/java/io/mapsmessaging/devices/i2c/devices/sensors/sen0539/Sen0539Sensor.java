@@ -78,13 +78,7 @@ public class Sen0539Sensor extends I2CDevice implements Sensor {
 
     this.nextRefreshMs = 0;
 
-    this.readings = List.of(
-        new IntegerSensorReading("cmd_id", "", "Last recognized command ID", 1, true, 0, 255, this::getCommandId),
-        new StringSensorReading("cmd_name", "", "Last recognized command text", "Hello Robot", true, this::getCommandName),
-        new BooleanSensorReading("mute", "", "Mute state", false, true, this::isMuted),
-        new IntegerSensorReading("volume", "", "Speaker volume (0..7)", 5, true, 0, 7, this::getVolume),
-        new IntegerSensorReading("wake_time", "s", "Wake window after recognition", 30, true, 0, 255, this::getWakeTimeSeconds)
-    );
+    this.readings = List.of(new IntegerSensorReading("cmd_id", "", "Last recognized command ID", 1, true, 0, 255, this::getCommandId), new StringSensorReading("cmd_name", "", "Last recognized command text", "Hello Robot", true, this::getCommandName), new BooleanSensorReading("mute", "", "Mute state", false, true, this::isMuted), new IntegerSensorReading("volume", "", "Speaker volume (0..7)", 5, true, 0, 7, this::getVolume), new IntegerSensorReading("wake_time", "s", "Wake window after recognition", 30, true, 0, 255, this::getWakeTimeSeconds));
   }
 
   private void refresh() throws IOException {
@@ -111,14 +105,28 @@ public class Sen0539Sensor extends I2CDevice implements Sensor {
     return (muteReg.getValue() & 0x01) != 0;
   }
 
+  public void setMuted(boolean mute) throws IOException {
+    write(REG_BASE + OFF_MUTE, (byte) (mute ? 1 : 0));
+  }
+
   public int getVolume() throws IOException {
     refresh();
     return volumeReg.getValue() & 0x07;
   }
 
+  public void setVolume(int vol) throws IOException {
+    int v = Math.clamp(vol, 0, 7);
+    write(REG_BASE + OFF_VOL, (byte) v);
+  }
+
   public int getWakeTimeSeconds() throws IOException {
     refresh();
     return wakeTimeReg.getValue() & 0xFF;
+  }
+
+  public void setWakeTimeSeconds(int seconds) throws IOException {
+    int s = Math.clamp(seconds, 0, 255);
+    write(REG_BASE + OFF_WAKE, (byte) s);
   }
 
   /**
@@ -128,24 +136,10 @@ public class Sen0539Sensor extends I2CDevice implements Sensor {
     write(REG_BASE + OFF_PLAY_CMD, (byte) (cmdId & 0xFF));
   }
 
-  public void setMuted(boolean mute) throws IOException {
-    write(REG_BASE + OFF_MUTE, (byte) (mute ? 1 : 0));
-  }
-
-  public void setVolume(int vol) throws IOException {
-    int v = Math.clamp(vol, 0, 7);
-    write(REG_BASE + OFF_VOL, (byte) v);
-  }
-
   public String getCommandName() throws IOException {
     int id = getCommandId();
     DF2301QCommand c = DF2301QCommand.fromId(id);
     return (c != null) ? c.getDescription() : "UNKNOWN_" + id;
-  }
-
-  public void setWakeTimeSeconds(int seconds) throws IOException {
-    int s = Math.clamp(seconds, 0, 255);
-    write(REG_BASE + OFF_WAKE, (byte) s);
   }
 
   @Override

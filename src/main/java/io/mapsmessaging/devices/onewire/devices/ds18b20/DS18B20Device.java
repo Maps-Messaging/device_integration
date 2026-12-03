@@ -45,53 +45,13 @@ public class DS18B20Device extends OneWireDevice implements Sensor {
     myCurrent = 0.0f;
     myMin = Float.MAX_VALUE;
     myMax = -Float.MAX_VALUE;
-    FloatSensorReading current = new FloatSensorReading(
-        "temperature",
-        "°C",
-        "Current temperature from DS18B20",
-        25.0f,
-        true,
-        -55f,
-        125f,
-        2,
-        this::getCurrent
-    );
+    FloatSensorReading current = new FloatSensorReading("temperature", "°C", "Current temperature from DS18B20", 25.0f, true, -55f, 125f, 2, this::getCurrent);
 
-    FloatSensorReading min = new FloatSensorReading(
-        "temperature_min",
-        "°C",
-        "Minimum temperature recorded",
-        25.0f,
-        true,
-        -55f,
-        125f,
-        2,
-        this::getMin
-    );
+    FloatSensorReading min = new FloatSensorReading("temperature_min", "°C", "Minimum temperature recorded", 25.0f, true, -55f, 125f, 2, this::getMin);
 
-    FloatSensorReading max = new FloatSensorReading(
-        "temperature_max",
-        "°C",
-        "Maximum temperature recorded",
-        25.0f,
-        true,
-        -55f,
-        125f,
-        2,
-        this::getMax
-    );
+    FloatSensorReading max = new FloatSensorReading("temperature_max", "°C", "Maximum temperature recorded", 25.0f, true, -55f, 125f, 2, this::getMax);
 
-    FloatSensorReading delta = new FloatSensorReading(
-        "temperature_delta",
-        "°C",
-        "Change in temperature since last update",
-        0.0f,
-        true,
-        -180f,
-        180f,
-        2,
-        this::getDif
-    );
+    FloatSensorReading delta = new FloatSensorReading("temperature_delta", "°C", "Change in temperature since last update", 0.0f, true, -180f, 180f, 2, this::getDif);
 
     this.readings = List.of(current, min, max, delta);
 

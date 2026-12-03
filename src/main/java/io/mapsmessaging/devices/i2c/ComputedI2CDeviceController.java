@@ -4,12 +4,15 @@
  */
 package io.mapsmessaging.devices.i2c;
 
-import io.mapsmessaging.devices.impl.AddressableDevice;
 import com.google.gson.JsonObject;
+import io.mapsmessaging.devices.impl.AddressableDevice;
+
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Logical child: the parent owns all hardware access and the I2C connection. */
+/**
+ * Logical child: the parent owns all hardware access and the I2C connection.
+ */
 public abstract class ComputedI2CDeviceController extends I2CDeviceController {
   private final AtomicBoolean computedClosed = new AtomicBoolean();
 
@@ -22,10 +25,13 @@ public abstract class ComputedI2CDeviceController extends I2CDeviceController {
   }
 
   protected final void requireComputedOpen() throws IOException {
-    if (computedClosed.get()) throw new IOException("Computed I2C device is closed: " + getName());
+    if (computedClosed.get())
+      throw new IOException("Computed I2C device is closed: " + getName());
   }
 
-  /** Read and consume only this endpoint's FIFO; never perform physical device I/O. */
+  /**
+   * Read and consume only this endpoint's FIFO; never perform physical device I/O.
+   */
   protected abstract byte[] readComputedState() throws IOException;
 
   @Override
@@ -34,7 +40,9 @@ public abstract class ComputedI2CDeviceController extends I2CDeviceController {
     return readComputedState();
   }
 
-  /** A secondary never inherits register-based configuration from the parent. */
+  /**
+   * A secondary never inherits register-based configuration from the parent.
+   */
   @Override
   public byte[] getConfigEventDescription() throws IOException {
     JsonObject description = new JsonObject();
@@ -57,12 +65,16 @@ public abstract class ComputedI2CDeviceController extends I2CDeviceController {
     return updateComputedConfiguration(payload);
   }
 
-  /** Secondary configuration is opt-in and must not modify physical ownership. */
+  /**
+   * Secondary configuration is opt-in and must not modify physical ownership.
+   */
   protected byte[] updateComputedConfiguration(byte[] payload) throws IOException {
     throw new IOException("Computed device is read-only: " + getName());
   }
 
-  /** Never close the parent's physical sensor or bus. */
+  /**
+   * Never close the parent's physical sensor or bus.
+   */
   @Override
   public final void close() {
     computedClosed.set(true);

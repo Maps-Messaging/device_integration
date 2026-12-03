@@ -13,10 +13,13 @@ import io.mapsmessaging.devices.serial.SerialDeviceController;
 import io.mapsmessaging.devices.serial.devices.sensors.SerialDevice;
 import io.mapsmessaging.schemas.config.SchemaConfig;
 import io.mapsmessaging.schemas.config.impl.JsonSchemaConfig;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/** Read-only hardware ownership: all data is obtained from the parent's change FIFO. */
+/**
+ * Read-only hardware ownership: all data is obtained from the parent's change FIFO.
+ */
 public final class Stl19pChangeController extends ComputedSerialDeviceController {
 
   private final Stl19pSensor sensor;
@@ -25,10 +28,25 @@ public final class Stl19pChangeController extends ComputedSerialDeviceController
     this.sensor = sensor;
   }
 
-  @Override public String getComputedDeviceSuffix() { return "change"; }
-  @Override public String getName() { return "SEN0547_change"; }
-  @Override public String getDescription() { return "Significant changes in complete STL-19P LiDAR scans"; }
-  @Override public DeviceType getType() { return DeviceType.SENSOR; }
+  @Override
+  public String getComputedDeviceSuffix() {
+    return "change";
+  }
+
+  @Override
+  public String getName() {
+    return "SEN0547_change";
+  }
+
+  @Override
+  public String getDescription() {
+    return "Significant changes in complete STL-19P LiDAR scans";
+  }
+
+  @Override
+  public DeviceType getType() {
+    return DeviceType.SENSOR;
+  }
 
   @Override
   public SerialDeviceController mount(SerialDevice device) throws IOException {
@@ -97,24 +115,25 @@ public final class Stl19pChangeController extends ComputedSerialDeviceController
   @Override
   protected byte[] readComputedState() {
     Stl19pScanDiffer.ScanChange change = sensor.changes().getData();
-    if (change == null) return null;
+    if (change == null)
+      return null;
     JsonObject result = new JsonObject();
     result.addProperty("hasData", true);
     JsonObject payload = new JsonObject();
-      payload.addProperty("previousTimestamp", change.previousTimestamp());
-      payload.addProperty("currentTimestamp", change.currentTimestamp());
-      JsonArray changes = new JsonArray();
-      for (Stl19pScanDiffer.BinChange entry : change.changes()) {
-        JsonObject point = new JsonObject();
-        point.addProperty("angle", entry.angleDegrees());
-        point.addProperty("previousDistance", entry.previousDistanceMm());
-        point.addProperty("distance", entry.currentDistanceMm());
-        point.addProperty("delta", entry.currentDistanceMm() - entry.previousDistanceMm());
-        point.addProperty("intensity", entry.intensity());
-        changes.add(point);
-      }
-      payload.add("changes", changes);
-      result.add("change", payload);
+    payload.addProperty("previousTimestamp", change.previousTimestamp());
+    payload.addProperty("currentTimestamp", change.currentTimestamp());
+    JsonArray changes = new JsonArray();
+    for (Stl19pScanDiffer.BinChange entry : change.changes()) {
+      JsonObject point = new JsonObject();
+      point.addProperty("angle", entry.angleDegrees());
+      point.addProperty("previousDistance", entry.previousDistanceMm());
+      point.addProperty("distance", entry.currentDistanceMm());
+      point.addProperty("delta", entry.currentDistanceMm() - entry.previousDistanceMm());
+      point.addProperty("intensity", entry.intensity());
+      changes.add(point);
+    }
+    payload.add("changes", changes);
+    result.add("change", payload);
     return convert(result);
   }
 
@@ -150,8 +169,7 @@ public final class Stl19pChangeController extends ComputedSerialDeviceController
   protected byte[] updateComputedConfiguration(byte[] payload) throws IOException {
     try {
       JsonObject request = JsonParser.parseString(new String(payload, StandardCharsets.UTF_8)).getAsJsonObject();
-      if (request.size() != 2 || !request.has("command") || !request.has("thresholdMm")
-          || !"SET_CHANGE_THRESHOLD".equals(request.get("command").getAsString())) {
+      if (request.size() != 2 || !request.has("command") || !request.has("thresholdMm") || !"SET_CHANGE_THRESHOLD".equals(request.get("command").getAsString())) {
         throw new IOException("Invalid LiDAR change configuration command");
       }
       int threshold = request.get("thresholdMm").getAsBigDecimal().intValueExact();
@@ -160,8 +178,8 @@ public final class Stl19pChangeController extends ComputedSerialDeviceController
       response.addProperty("status", "success");
       response.addProperty("thresholdMm", threshold);
       return convert(response);
-    } catch (IllegalStateException | UnsupportedOperationException | com.google.gson.JsonParseException
-             | ArithmeticException | IllegalArgumentException exception) {
+    } catch (IllegalStateException | UnsupportedOperationException | com.google.gson.JsonParseException | ArithmeticException |
+             IllegalArgumentException exception) {
       throw new IOException("Invalid LiDAR change configuration", exception);
     }
   }

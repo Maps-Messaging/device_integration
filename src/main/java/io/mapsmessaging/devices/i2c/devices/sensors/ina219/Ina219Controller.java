@@ -25,11 +25,7 @@ import com.google.gson.JsonParser;
 import io.mapsmessaging.devices.DeviceType;
 import io.mapsmessaging.devices.i2c.I2CDevice;
 import io.mapsmessaging.devices.i2c.I2CDeviceController;
-import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.ADCResolution;
-import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.BusVoltageRange;
-import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.GainMask;
-import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.OperatingMode;
-import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.ShuntADCResolution;
+import io.mapsmessaging.devices.i2c.devices.sensors.ina219.registers.*;
 import io.mapsmessaging.devices.impl.AddressableDevice;
 import io.mapsmessaging.schemas.config.SchemaConfig;
 import io.mapsmessaging.schemas.config.impl.JsonSchemaConfig;
@@ -52,6 +48,12 @@ public class Ina219Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  public Ina219Controller(AddressableDevice device) throws IOException {
+    super(device);
+    sensor = new Ina219Sensor(device);
+    sensor.initialize();
+  }
+
   @Override
   public String getName() {
     return "INA219";
@@ -60,12 +62,6 @@ public class Ina219Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "High Side DC Current Sensor";
-  }
-
-  public Ina219Controller(AddressableDevice device) throws IOException {
-    super(device);
-    sensor = new Ina219Sensor(device);
-    sensor.initialize();
   }
 
   public I2CDevice getDevice() {
@@ -160,49 +156,15 @@ public class Ina219Controller extends I2CDeviceController {
   private String buildSchema() {
     JsonObject properties = new JsonObject();
 
-    properties.add(ADC_RESOLUTION, enumSchema(
-        ADCResolution.RES_9BIT,
-        ADCResolution.RES_10BIT,
-        ADCResolution.RES_11BIT,
-        ADCResolution.RES_12BIT
-    ));
+    properties.add(ADC_RESOLUTION, enumSchema(ADCResolution.RES_9BIT, ADCResolution.RES_10BIT, ADCResolution.RES_11BIT, ADCResolution.RES_12BIT));
 
-    properties.add(SHUNT_ADC_RESOLUTION, enumSchema(
-        ShuntADCResolution.RES_9BIT_1S_84US,
-        ShuntADCResolution.RES_10BIT_1S_148US,
-        ShuntADCResolution.RES_11BIT_1S_276US,
-        ShuntADCResolution.RES_12BIT_1S_532US,
-        ShuntADCResolution.RES_12BIT_2S_1060US,
-        ShuntADCResolution.RES_12BIT_4S_2130US,
-        ShuntADCResolution.RES_12BIT_8S_4260US,
-        ShuntADCResolution.RES_12BIT_16S_8510US,
-        ShuntADCResolution.RES_12BIT_32S_17MS,
-        ShuntADCResolution.RES_12BIT_64S_34MS,
-        ShuntADCResolution.RES_12BIT_128S_69MS
-    ));
+    properties.add(SHUNT_ADC_RESOLUTION, enumSchema(ShuntADCResolution.RES_9BIT_1S_84US, ShuntADCResolution.RES_10BIT_1S_148US, ShuntADCResolution.RES_11BIT_1S_276US, ShuntADCResolution.RES_12BIT_1S_532US, ShuntADCResolution.RES_12BIT_2S_1060US, ShuntADCResolution.RES_12BIT_4S_2130US, ShuntADCResolution.RES_12BIT_8S_4260US, ShuntADCResolution.RES_12BIT_16S_8510US, ShuntADCResolution.RES_12BIT_32S_17MS, ShuntADCResolution.RES_12BIT_64S_34MS, ShuntADCResolution.RES_12BIT_128S_69MS));
 
-    properties.add(BUS_VOLTAGE_RANGE, enumSchema(
-        BusVoltageRange.RANGE_16V,
-        BusVoltageRange.RANGE_32V
-    ));
+    properties.add(BUS_VOLTAGE_RANGE, enumSchema(BusVoltageRange.RANGE_16V, BusVoltageRange.RANGE_32V));
 
-    properties.add(GAIN_MASK, enumSchema(
-        GainMask.GAIN_1_40MV,
-        GainMask.GAIN_2_80MV,
-        GainMask.GAIN_4_160MV,
-        GainMask.GAIN_8_320MV
-    ));
+    properties.add(GAIN_MASK, enumSchema(GainMask.GAIN_1_40MV, GainMask.GAIN_2_80MV, GainMask.GAIN_4_160MV, GainMask.GAIN_8_320MV));
 
-    properties.add(OPERATING_MODE, enumSchema(
-        OperatingMode.POWERDOWN,
-        OperatingMode.SVOLT_TRIGGERED,
-        OperatingMode.BVOLT_TRIGGERED,
-        OperatingMode.SANDBVOLT_TRIGGERED,
-        OperatingMode.ADCOFF,
-        OperatingMode.SVOLT_CONTINUOUS,
-        OperatingMode.BVOLT_CONTINUOUS,
-        OperatingMode.SANDBVOLT_CONTINUOUS
-    ));
+    properties.add(OPERATING_MODE, enumSchema(OperatingMode.POWERDOWN, OperatingMode.SVOLT_TRIGGERED, OperatingMode.BVOLT_TRIGGERED, OperatingMode.SANDBVOLT_TRIGGERED, OperatingMode.ADCOFF, OperatingMode.SVOLT_CONTINUOUS, OperatingMode.BVOLT_CONTINUOUS, OperatingMode.SANDBVOLT_CONTINUOUS));
     JsonObject stateSchema = JsonParser.parseString(buildSchema(sensor)).getAsJsonObject();
     JsonObject configurationSchema = new JsonObject();
     configurationSchema.addProperty("type", "object");

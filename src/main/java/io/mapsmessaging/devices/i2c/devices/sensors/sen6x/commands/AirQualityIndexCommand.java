@@ -27,27 +27,12 @@ import java.io.IOException;
 public class AirQualityIndexCommand extends AbstractMeasurementCommand {
 
   public AirQualityIndexCommand(Sen6xMeasurementManager manager) {
-    super(
-        manager,
-        "airQualityIndex",
-        "IAQ",
-        "Computed indoor air quality severity score (max of PM AQI and gas score)",
-        75.0f,
-        true,
-        0.0f,
-        500.0f,
-        0
-    );
+    super(manager, "airQualityIndex", "IAQ", "Computed indoor air quality severity score (max of PM AQI and gas score)", 75.0f, true, 0.0f, 500.0f, 0);
   }
 
   @Override
   public float getValue() throws IOException {
     var block = manager.getMeasurementBlock();
-    return AqiCalculator.computeOverallIndoorScore(
-        block.getPm2_5(),
-        block.getPm10_0(),
-        block.getVocIndex(),
-        block.getNoxIndex()
-    );
+    return AqiCalculator.computeOverallIndoorScore(block.pm2_5(), block.pm10_0(), block.vocIndex(), block.noxIndex());
   }
 }

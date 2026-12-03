@@ -19,8 +19,8 @@
 
 package io.mapsmessaging.devices.i2c.devices.output.lcd.st7735;
 
-import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.mapsmessaging.devices.DeviceType;
 import io.mapsmessaging.devices.i2c.I2CDevice;
@@ -74,6 +74,27 @@ public class St7735Controller extends I2CDeviceController {
     }
   }
 
+  private static int parseColor(JsonObject command) throws IOException {
+    if (!command.has(FIELD_COLOR)) {
+      return St7735Device.ST7735_BLACK;
+    }
+    String value = command.get(FIELD_COLOR).getAsString();
+    return switch (value.toUpperCase(java.util.Locale.ROOT)) {
+      case "BLACK" -> St7735Device.ST7735_BLACK;
+      case "WHITE" -> St7735Device.ST7735_WHITE;
+      case "RED" -> St7735Device.ST7735_RED;
+      case "GREEN" -> St7735Device.ST7735_GREEN;
+      case "BLUE" -> St7735Device.ST7735_BLUE;
+      default -> {
+        if (!value.matches("#[0-9a-fA-F]{6}")) {
+          throw new IOException("ST7735 color must be #RRGGBB or a supported color name");
+        }
+        int rgb = Integer.parseInt(value.substring(1), 16);
+        yield ((rgb >> 19) & 0x1f) << 11 | ((rgb >> 10) & 0x3f) << 5 | ((rgb >> 3) & 0x1f);
+      }
+    };
+  }
+
   public I2CDevice getDevice() {
     return display;
   }
@@ -81,7 +102,6 @@ public class St7735Controller extends I2CDeviceController {
   public DeviceType getType() {
     return getDevice().getType();
   }
-
 
   @Override
   public boolean detect(AddressableDevice i2cDevice) {
@@ -145,27 +165,6 @@ public class St7735Controller extends I2CDeviceController {
       throw new IOException("ST7735 image must contain two RGB565 bytes per pixel");
     }
     display.lcdDrawImage(x, y, width, height, pixels);
-  }
-
-  private static int parseColor(JsonObject command) throws IOException {
-    if (!command.has(FIELD_COLOR)) {
-      return St7735Device.ST7735_BLACK;
-    }
-    String value = command.get(FIELD_COLOR).getAsString();
-    return switch (value.toUpperCase(java.util.Locale.ROOT)) {
-      case "BLACK" -> St7735Device.ST7735_BLACK;
-      case "WHITE" -> St7735Device.ST7735_WHITE;
-      case "RED" -> St7735Device.ST7735_RED;
-      case "GREEN" -> St7735Device.ST7735_GREEN;
-      case "BLUE" -> St7735Device.ST7735_BLUE;
-      default -> {
-        if (!value.matches("#[0-9a-fA-F]{6}")) {
-          throw new IOException("ST7735 color must be #RRGGBB or a supported color name");
-        }
-        int rgb = Integer.parseInt(value.substring(1), 16);
-        yield ((rgb >> 19) & 0x1f) << 11 | ((rgb >> 10) & 0x3f) << 5 | ((rgb >> 3) & 0x1f);
-      }
-    };
   }
 
   @Override
@@ -269,6 +268,7 @@ public class St7735Controller extends I2CDeviceController {
     obj.addProperty(FIELD_DESCRIPTION, description);
     return obj;
   }
+
   @Override
   public int[] getAddressRange() {
     return new int[]{0x18};

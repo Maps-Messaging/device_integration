@@ -36,6 +36,11 @@ public class TSL2561Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  public TSL2561Controller(AddressableDevice device) throws IOException {
+    super(device);
+    sensor = new TSL2561Sensor(device);
+  }
+
   @Override
   public String getName() {
     return "TLS2561";
@@ -44,11 +49,6 @@ public class TSL2561Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "Light sensor, returns light and IR light levels and computed lux level";
-  }
-
-  public TSL2561Controller(AddressableDevice device) throws IOException {
-    super(device);
-    sensor = new TSL2561Sensor(device);
   }
 
   public I2CDevice getDevice() {

@@ -37,6 +37,13 @@ public class Lps25Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  public Lps25Controller(AddressableDevice device) throws IOException {
+    super(device);
+    synchronized (I2CDeviceScheduler.getI2cBusLock()) {
+      sensor = new Lps25Sensor(device);
+    }
+  }
+
   @Override
   public String getName() {
     return "LPS25";
@@ -45,13 +52,6 @@ public class Lps25Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "Pressure and Temperature sensor";
-  }
-
-  public Lps25Controller(AddressableDevice device) throws IOException {
-    super(device);
-    synchronized (I2CDeviceScheduler.getI2cBusLock()) {
-      sensor = new Lps25Sensor(device);
-    }
   }
 
   public DeviceType getType() {

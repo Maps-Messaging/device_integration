@@ -24,16 +24,7 @@ import lombok.Getter;
 @Getter
 public enum OversamplingRate {
 
-  D1_OSR_256((byte) 0x40),
-  D1_OSR_512((byte) 0x42),
-  D1_OSR_1024((byte) 0x44),
-  D1_OSR_2048((byte) 0x46),
-  D1_OSR_4096((byte) 0x48),
-  D2_OSR_256((byte) 0x50),
-  D2_OSR_512((byte) 0x52),
-  D2_OSR_1024((byte) 0x54),
-  D2_OSR_2048((byte) 0x56),
-  D2_OSR_4096((byte) 0x58);
+  D1_OSR_256((byte) 0x40), D1_OSR_512((byte) 0x42), D1_OSR_1024((byte) 0x44), D1_OSR_2048((byte) 0x46), D1_OSR_4096((byte) 0x48), D2_OSR_256((byte) 0x50), D2_OSR_512((byte) 0x52), D2_OSR_1024((byte) 0x54), D2_OSR_2048((byte) 0x56), D2_OSR_4096((byte) 0x58);
 
   private final byte value;
 

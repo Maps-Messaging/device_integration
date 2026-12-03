@@ -68,9 +68,9 @@ public class BME688Sensor extends I2CDevice implements PowerManagement, Sensor {
 
   @Getter
   private final List<SensorReading<?>> readings;
+  private final int readingIndex;
   private long lastRead = 0;
   private boolean powered;
-  private final int readingIndex;
 
   public BME688Sensor(AddressableDevice device) throws IOException {
     super(device, LoggerFactory.getLogger(BME688Sensor.class));
@@ -100,37 +100,15 @@ public class BME688Sensor extends I2CDevice implements PowerManagement, Sensor {
     }
     readingIndex = 0;
 
-    FloatSensorReading temperature = new FloatSensorReading(
-        "temperature", "°C", "Temperature from BME688 sensor", 25.0f, true, -40f, 85f, 1, this::getTemperature
-    );
+    FloatSensorReading temperature = new FloatSensorReading("temperature", "°C", "Temperature from BME688 sensor", 25.0f, true, -40f, 85f, 1, this::getTemperature);
 
-    FloatSensorReading humidity = new FloatSensorReading(
-        "humidity", "%RH", "Relative humidity from BME688 sensor", 50.0f, true, 10f, 90f, 1, this::getHumidity
-    );
+    FloatSensorReading humidity = new FloatSensorReading("humidity", "%RH", "Relative humidity from BME688 sensor", 50.0f, true, 10f, 90f, 1, this::getHumidity);
 
-    FloatSensorReading pressure = new FloatSensorReading(
-        "pressure", "hPa", "Pressure from BME688 sensor", 1013.25f, true, 300f, 1100f, 1, this::getPressure
-    );
+    FloatSensorReading pressure = new FloatSensorReading("pressure", "hPa", "Pressure from BME688 sensor", 1013.25f, true, 300f, 1100f, 1, this::getPressure);
 
-    FloatSensorReading gas = new FloatSensorReading(
-        "gas", "Ω", "Gas resistance from BME688 sensor", 10000.0f, true, 0f, 65535f, 1, this::getGas
-    );
-    StringSensorReading heaterStatus = new StringSensorReading(
-        "heaterStatus",
-        "",
-        "Current heater status (ON/OFF)",
-        "ON",
-        true,
-        this::getHeaterStatus
-    );
-    StringSensorReading gasMode = new StringSensorReading(
-        "gasMode",
-        "",
-        "Current gas sensor profile mode",
-        "profile_0",
-        true,
-        this::getGasProfileMode
-    );
+    FloatSensorReading gas = new FloatSensorReading("gas", "Ω", "Gas resistance from BME688 sensor", 10000.0f, true, 0f, 65535f, 1, this::getGas);
+    StringSensorReading heaterStatus = new StringSensorReading("heaterStatus", "", "Current heater status (ON/OFF)", "ON", true, this::getHeaterStatus);
+    StringSensorReading gasMode = new StringSensorReading("gasMode", "", "Current gas sensor profile mode", "profile_0", true, this::getGasProfileMode);
     readings = generateSensorReadings(List.of(temperature, humidity, pressure, gas, heaterStatus, gasMode));
     synchronized (I2CDeviceScheduler.getI2cBusLock()) {
       initialise();

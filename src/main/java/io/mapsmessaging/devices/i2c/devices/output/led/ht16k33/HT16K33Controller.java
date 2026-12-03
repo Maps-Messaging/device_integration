@@ -19,8 +19,8 @@
 
 package io.mapsmessaging.devices.i2c.devices.output.led.ht16k33;
 
-import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.mapsmessaging.devices.DeviceType;
 import io.mapsmessaging.devices.i2c.I2CDevice;
@@ -118,6 +118,7 @@ public abstract class HT16K33Controller extends I2CDeviceController {
       driver.write(value);
     }
   }
+
   @Override
   public byte[] updateDeviceConfiguration(byte[] val) throws IOException {
     JsonObject response = new JsonObject();
@@ -130,10 +131,8 @@ public abstract class HT16K33Controller extends I2CDeviceController {
       }
 
       if (jsonObject != null) {
-        JsonObject settings = jsonObject.has(SCHEMA_DEVICESTATIC) && jsonObject.get(SCHEMA_DEVICESTATIC).isJsonObject()
-            ? jsonObject.getAsJsonObject(SCHEMA_DEVICESTATIC) : jsonObject;
-        JsonObject write = jsonObject.has(SCHEMA_DEVICEWRITE) && jsonObject.get(SCHEMA_DEVICEWRITE).isJsonObject()
-            ? jsonObject.getAsJsonObject(SCHEMA_DEVICEWRITE) : jsonObject;
+        JsonObject settings = jsonObject.has(SCHEMA_DEVICESTATIC) && jsonObject.get(SCHEMA_DEVICESTATIC).isJsonObject() ? jsonObject.getAsJsonObject(SCHEMA_DEVICESTATIC) : jsonObject;
+        JsonObject write = jsonObject.has(SCHEMA_DEVICEWRITE) && jsonObject.get(SCHEMA_DEVICEWRITE).isJsonObject() ? jsonObject.getAsJsonObject(SCHEMA_DEVICEWRITE) : jsonObject;
         processBrightness(settings, response);
         processBlink(settings, response);
         processEnabled(settings, response);
@@ -174,8 +173,10 @@ public abstract class HT16K33Controller extends I2CDeviceController {
       boolean isOn = jsonObject.get(ENABLED).getAsBoolean();
       if (isOn != driver.isOn()) {
         response.addProperty(ENABLED, isOn);
-        if (isOn) driver.turnOn();
-        else driver.turnOff();
+        if (isOn)
+          driver.turnOn();
+        else
+          driver.turnOff();
       }
     }
   }

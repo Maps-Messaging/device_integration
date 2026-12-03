@@ -28,23 +28,16 @@ import io.mapsmessaging.devices.util.AqiCalculator;
 public class AirQualityLevelCommand extends StringSensorReading {
 
   public AirQualityLevelCommand(Sen6xMeasurementManager manager) {
-    super(
-        "airQualityValue",
-        "",
-        "Indoor air quality category (PM AQI categories when PM dominates, otherwise gas categories)",
-        "Normal",
-        true,
-        () -> {
-          var block = manager.getMeasurementBlock();
+    super("airQualityValue", "", "Indoor air quality category (PM AQI categories when PM dominates, otherwise gas categories)", "Normal", true, () -> {
+      var block = manager.getMeasurementBlock();
 
-          float pmAqi = AqiCalculator.computePmComponent(block.getPm2_5(), block.getPm10_0());
-          float gasScore = AqiCalculator.computeGasComponent(block.getVocIndex(), block.getNoxIndex());
+      float pmAqi = AqiCalculator.computePmComponent(block.pm2_5(), block.pm10_0());
+      float gasScore = AqiCalculator.computeGasComponent(block.vocIndex(), block.noxIndex());
 
-          if (pmAqi >= gasScore) {
-            return AqiCalculator.describePmAqi(pmAqi);
-          }
-          return AqiCalculator.describeGasScore(gasScore);
-        }
-    );
+      if (pmAqi >= gasScore) {
+        return AqiCalculator.describePmAqi(pmAqi);
+      }
+      return AqiCalculator.describeGasScore(gasScore);
+    });
   }
 }

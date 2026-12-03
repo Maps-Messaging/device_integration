@@ -23,8 +23,8 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import io.mapsmessaging.devices.DeviceType;
 import io.mapsmessaging.devices.i2c.I2CDevice;
 import io.mapsmessaging.devices.i2c.I2CDeviceController;
@@ -54,16 +54,6 @@ public class AT24CnnController extends I2CDeviceController {
     sensor = null;
   }
 
-  @Override
-  public String getName() {
-    return "AT24C32/64";
-  }
-
-  @Override
-  public String getDescription() {
-    return "AT24C32/64/128/256/512 eeprom";
-  }
-
   // Retain the public checked-exception contract so existing callers can keep their IOException handling.
   @SuppressWarnings("java:S1130")
   protected AT24CnnController(AddressableDevice device) throws IOException {
@@ -76,6 +66,16 @@ public class AT24CnnController extends I2CDeviceController {
   public AT24CnnController(AddressableDevice device, int capacityBytes) throws IOException {
     super(device);
     sensor = new AT24CnnDevice(device, capacityBytes);
+  }
+
+  @Override
+  public String getName() {
+    return "AT24C32/64";
+  }
+
+  @Override
+  public String getDescription() {
+    return "AT24C32/64/128/256/512 eeprom";
   }
 
   public I2CDevice getDevice() {

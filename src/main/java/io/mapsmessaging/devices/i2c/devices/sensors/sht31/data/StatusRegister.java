@@ -60,7 +60,6 @@ public class StatusRegister {
 
   @Override
   public String toString() {
-    return String.format("StatusRegister[raw=0x%04X, alertPending=%b, heater=%b, RHAlert=%b, TAlert=%b, reset=%b, cmdError=%b, crcError=%b]",
-        raw, isAlertPending(), isHeaterOn(), isRhAlert(), isTempAlert(), isSystemResetDetected(), isLastCmdFailed(), isChecksumError());
+    return String.format("StatusRegister[raw=0x%04X, alertPending=%b, heater=%b, RHAlert=%b, TAlert=%b, reset=%b, cmdError=%b, crcError=%b]", raw, isAlertPending(), isHeaterOn(), isRhAlert(), isTempAlert(), isSystemResetDetected(), isLastCmdFailed(), isChecksumError());
   }
 }

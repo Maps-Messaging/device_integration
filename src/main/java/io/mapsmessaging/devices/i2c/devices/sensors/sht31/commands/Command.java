@@ -21,13 +21,14 @@ package io.mapsmessaging.devices.i2c.devices.sensors.sht31.commands;
 
 import com.pi4j.exception.Pi4JException;
 import io.mapsmessaging.devices.i2c.devices.sensors.sht31.Sht31Sensor;
-import java.io.IOException;
-import java.io.InterruptedIOException;
-import java.io.UncheckedIOException;
 import io.mapsmessaging.devices.impl.AddressableDevice;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.io.IOException;
+import java.io.InterruptedIOException;
+import java.io.UncheckedIOException;
 
 @Getter
 @Setter
@@ -41,7 +42,7 @@ public abstract class Command {
   public byte[] sendCommand(Sht31Sensor sensor, AddressableDevice device) {
     try {
       checkInterrupted();
-      byte[] commandBytes =  {(byte) (cmd >>> 8), (byte) cmd};
+      byte[] commandBytes = {(byte) (cmd >>> 8), (byte) cmd};
       int written = device.write(commandBytes);
       if (written != commandBytes.length) {
         throw new IOException("Incomplete SHT31 write: expected 2 bytes, wrote " + written);

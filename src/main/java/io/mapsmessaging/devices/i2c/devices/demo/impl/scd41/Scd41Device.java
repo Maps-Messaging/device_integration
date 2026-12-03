@@ -44,7 +44,6 @@ public class Scd41Device extends I2CDevice implements Sensor {
   private final SimulatedFloatValue co2Sim;
 
 
-
   @SuppressWarnings("java:S2245") // this is a demo, it is NOT for prod
   public Scd41Device(AddressableDevice device) {
     super(device, LoggerFactory.getLogger(Scd41Device.class));
@@ -60,49 +59,13 @@ public class Scd41Device extends I2CDevice implements Sensor {
     }
 
 
-    IntegerSensorReading co2Sensor = new IntegerSensorReading(
-        "CO₂",
-        "ppm",
-        "Carbon dioxide concentration from SCD41 sensor",
-        400,
-        true,
-        0,
-        5000,
-        this::getCo2
-    );
+    IntegerSensorReading co2Sensor = new IntegerSensorReading("CO₂", "ppm", "Carbon dioxide concentration from SCD41 sensor", 400, true, 0, 5000, this::getCo2);
 
-    FloatSensorReading humidity = new FloatSensorReading(
-        "humidity",
-        "%RH",
-        "Relative humidity from SCD41 sensor",
-        50.0f,
-        true,
-        0f,
-        100.0f,
-        2,
-        this::getHumidity
-    );
+    FloatSensorReading humidity = new FloatSensorReading("humidity", "%RH", "Relative humidity from SCD41 sensor", 50.0f, true, 0f, 100.0f, 2, this::getHumidity);
 
-    FloatSensorReading temperature = new FloatSensorReading(
-        "temperature",
-        "°C",
-        "Ambient temperature from SCD41 sensor",
-        25.0f,
-        true,
-        -10f,
-        60.0f,
-        2,
-        this::getTemperature
-    );
+    FloatSensorReading temperature = new FloatSensorReading("temperature", "°C", "Ambient temperature from SCD41 sensor", 25.0f, true, -10f, 60.0f, 2, this::getTemperature);
 
-    StringSensorReading category = new StringSensorReading(
-        "airQuality",
-        "",
-        "Air quality category based on CO₂ levels",
-        "Good",
-        true,
-        this::getAirQuality
-    );
+    StringSensorReading category = new StringSensorReading("airQuality", "", "Air quality category based on CO₂ levels", "Good", true, this::getAirQuality);
 
     readings = List.of(co2Sensor, humidity, temperature, category);
   }
@@ -121,9 +84,12 @@ public class Scd41Device extends I2CDevice implements Sensor {
 
   private String getAirQuality() {
     int co2 = getCo2();
-    if (co2 < 800) return "Good";
-    if (co2 < 1200) return "Moderate";
-    if (co2 < 1800) return "Poor";
+    if (co2 < 800)
+      return "Good";
+    if (co2 < 1200)
+      return "Moderate";
+    if (co2 < 1800)
+      return "Poor";
     return "Very Poor";
   }
 

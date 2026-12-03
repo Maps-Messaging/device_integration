@@ -36,6 +36,11 @@ public class Sht31Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  public Sht31Controller(AddressableDevice device) throws IOException {
+    super(device);
+    sensor = new Sht31Sensor(device);
+  }
+
   @Override
   public String getName() {
     return "SHT31-D";
@@ -44,11 +49,6 @@ public class Sht31Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "Humidity and Temperature Sensor";
-  }
-
-  public Sht31Controller(AddressableDevice device) throws IOException {
-    super(device);
-    sensor = new Sht31Sensor(device);
   }
 
   public I2CDevice getDevice() {

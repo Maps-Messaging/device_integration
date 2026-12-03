@@ -38,6 +38,13 @@ public class Msa311Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  public Msa311Controller(AddressableDevice device) throws IOException {
+    super(device);
+    synchronized (I2CDeviceScheduler.getI2cBusLock()) {
+      sensor = new Msa311Sensor(device);
+    }
+  }
+
   @Override
   public String getName() {
     return "MSA311";
@@ -46,13 +53,6 @@ public class Msa311Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "Digital Tri-axial Accelerometer";
-  }
-
-  public Msa311Controller(AddressableDevice device) throws IOException {
-    super(device);
-    synchronized (I2CDeviceScheduler.getI2cBusLock()) {
-      sensor = new Msa311Sensor(device);
-    }
   }
 
   public I2CDevice getDevice() {

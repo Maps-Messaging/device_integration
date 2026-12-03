@@ -24,21 +24,11 @@ import java.io.IOException;
 public class HumidityMeasurementCommand extends AbstractMeasurementCommand {
 
   public HumidityMeasurementCommand(Sen6xMeasurementManager manager) {
-    super(
-        manager,
-        "humidity",
-        "%",
-        "Relative humidity",
-        45.0f,
-        true,
-        0.0f,
-        100.0f,
-        1
-    );
+    super(manager, "humidity", "%", "Relative humidity", 45.0f, true, 0.0f, 100.0f, 1);
   }
 
   @Override
   public float getValue() throws IOException {
-    return manager.getMeasurementBlock().getHumidityPercent();
+    return manager.getMeasurementBlock().humidityPercent();
   }
 }

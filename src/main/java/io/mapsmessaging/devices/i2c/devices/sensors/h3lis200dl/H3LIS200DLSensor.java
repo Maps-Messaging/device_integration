@@ -26,6 +26,7 @@ import io.mapsmessaging.devices.impl.AddressableDevice;
 import io.mapsmessaging.devices.sensorreadings.FloatSensorReading;
 import io.mapsmessaging.devices.sensorreadings.SensorReading;
 import io.mapsmessaging.logging.LoggerFactory;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -53,12 +54,9 @@ public class H3LIS200DLSensor extends I2CDevice implements Sensor {
     // Normal mode, 100 Hz, X/Y/Z enabled.
     write(0x20, (byte) 0x2f);
     delay(20);
-    FloatSensorReading x = new FloatSensorReading(
-        "x_acceleration", "m/s²", "X-axis acceleration", 0f, true, -RANGE, RANGE, 2, this::getX);
-    FloatSensorReading y = new FloatSensorReading(
-        "y_acceleration", "m/s²", "Y-axis acceleration", 0f, true, -RANGE, RANGE, 2, this::getY);
-    FloatSensorReading z = new FloatSensorReading(
-        "z_acceleration", "m/s²", "Z-axis acceleration", 0f, true, -RANGE, RANGE, 2, this::getZ);
+    FloatSensorReading x = new FloatSensorReading("x_acceleration", "m/s²", "X-axis acceleration", 0f, true, -RANGE, RANGE, 2, this::getX);
+    FloatSensorReading y = new FloatSensorReading("y_acceleration", "m/s²", "Y-axis acceleration", 0f, true, -RANGE, RANGE, 2, this::getY);
+    FloatSensorReading z = new FloatSensorReading("z_acceleration", "m/s²", "Z-axis acceleration", 0f, true, -RANGE, RANGE, 2, this::getZ);
     readings = generateSensorReadings(List.of(x, y, z));
   }
 

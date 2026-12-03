@@ -24,21 +24,11 @@ import java.io.IOException;
 public class VocIndexMeasurementCommand extends AbstractMeasurementCommand {
 
   public VocIndexMeasurementCommand(Sen6xMeasurementManager manager) {
-    super(
-        manager,
-        "vocIndex",
-        "index",
-        "Volatile Organic Compounds index",
-        100.0f,
-        true,
-        0.0f,
-        500.0f,
-        0
-    );
+    super(manager, "vocIndex", "index", "Volatile Organic Compounds index", 100.0f, true, 0.0f, 500.0f, 0);
   }
 
   @Override
   public float getValue() throws IOException {
-    return manager.getMeasurementBlock().getVocIndex();
+    return manager.getMeasurementBlock().vocIndex();
   }
 }

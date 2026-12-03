@@ -39,6 +39,11 @@ public class BME688Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  protected BME688Controller(AddressableDevice device) throws IOException {
+    super(device);
+    sensor = new BME688Sensor(device);
+  }
+
   @Override
   public String getName() {
     return "BME688";
@@ -47,11 +52,6 @@ public class BME688Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "VOC, Humidity, Pressure and Temperature Module";
-  }
-
-  protected BME688Controller(AddressableDevice device) throws IOException {
-    super(device);
-    sensor = new BME688Sensor(device);
   }
 
   public I2CDevice getDevice() {
@@ -66,8 +66,7 @@ public class BME688Controller extends I2CDeviceController {
   @Override
   public boolean detect(AddressableDevice i2cDevice) {
     try {
-      return i2cDevice.readRegister(0xD0) == 0x61
-          && i2cDevice.readRegister(0xF0) == 0x01;
+      return i2cDevice.readRegister(0xD0) == 0x61 && i2cDevice.readRegister(0xF0) == 0x01;
     } catch (Pi4JException exception) {
       return false;
     }

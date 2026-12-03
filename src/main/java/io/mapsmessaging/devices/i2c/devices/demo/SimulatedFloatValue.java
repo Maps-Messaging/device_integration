@@ -20,11 +20,11 @@
 package io.mapsmessaging.devices.i2c.devices.demo;
 
 public class SimulatedFloatValue {
-  private float current;
-  private float target;
   private final float min;
   private final float max;
   private final float step;
+  private float current;
+  private float target;
 
   public SimulatedFloatValue(float min, float max, float initial, float step) {
     this.min = min;

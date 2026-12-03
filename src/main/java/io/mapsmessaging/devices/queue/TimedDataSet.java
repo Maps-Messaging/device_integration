@@ -7,7 +7,9 @@ package io.mapsmessaging.devices.queue;
 import java.time.Instant;
 import java.util.Objects;
 
-/** Completed acquisition, timestamped on publication. The payload must be immutable. */
+/**
+ * Completed acquisition, timestamped on publication. The payload must be immutable.
+ */
 public record TimedDataSet<T>(Instant timestamp, T data) {
   public TimedDataSet {
     Objects.requireNonNull(timestamp, "timestamp");

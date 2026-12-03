@@ -47,29 +47,9 @@ public class AM2320Sensor extends I2CDevice implements Sensor {
     super(device, LoggerFactory.getLogger(AM2320Sensor.class));
     lastRead = 0;
 
-    FloatSensorReading temperatureReading = new FloatSensorReading(
-        "temperature",
-        "°C",
-        "Ambient temperature from AM2320 sensor",
-        22.5f,
-        true,
-        -40f,
-        80f,
-        1,
-        this::getTemperature
-    );
+    FloatSensorReading temperatureReading = new FloatSensorReading("temperature", "°C", "Ambient temperature from AM2320 sensor", 22.5f, true, -40f, 80f, 1, this::getTemperature);
 
-    FloatSensorReading humidityReading = new FloatSensorReading(
-        "humidity",
-        "%",
-        "Relative humidity from AM2320 sensor",
-        55.0f,
-        true,
-        0f,
-        100f,
-        0,
-        this::getHumidity
-    );
+    FloatSensorReading humidityReading = new FloatSensorReading("humidity", "%", "Relative humidity from AM2320 sensor", 55.0f, true, 0f, 100f, 0, this::getHumidity);
 
     readings = generateSensorReadings(List.of(temperatureReading, humidityReading));
     loadValues();

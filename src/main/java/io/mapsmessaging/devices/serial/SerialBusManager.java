@@ -19,14 +19,14 @@
 
 package io.mapsmessaging.devices.serial;
 
-import io.mapsmessaging.devices.DeviceController;
 import io.mapsmessaging.devices.ComputedDeviceRegistration;
+import io.mapsmessaging.devices.DeviceController;
 import io.mapsmessaging.devices.serial.devices.sensors.SerialDevice;
-import java.util.LinkedHashMap;
-import java.util.Map.Entry;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.ServiceLoader;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -61,10 +61,10 @@ public class SerialBusManager {
    */
   public synchronized SerialDeviceController mount(String name, SerialDevice serialDevice) throws IOException {
     SerialDeviceController factory = knownDevices.get(name);
-    if (factory == null) return null;
+    if (factory == null)
+      return null;
 
-    if (serialDevice == null || serialDevice.getSystemPortName() == null
-        || serialDevice.getSystemPortName().isBlank()) {
+    if (serialDevice == null || serialDevice.getSystemPortName() == null || serialDevice.getSystemPortName().isBlank()) {
       throw new IOException("Serial device must have a physical port name");
     }
     String portName = serialDevice.getSystemPortName();
@@ -96,7 +96,9 @@ public class SerialBusManager {
     return controller;
   }
 
-  /** Detach an individual logical device, or every logical child of its physical owner. */
+  /**
+   * Detach an individual logical device, or every logical child of its physical owner.
+   */
   public synchronized void unmount(SerialDeviceController serialDevice) {
     String key = null;
     for (Entry<String, DeviceController> entry : activeDevices.entrySet()) {
@@ -105,7 +107,8 @@ public class SerialBusManager {
         break;
       }
     }
-    if (key == null) return;
+    if (key == null)
+      return;
 
     if (computedDevices.containsKey(key)) {
       Map<String, SerialDeviceController> children = computedDevices.remove(key);

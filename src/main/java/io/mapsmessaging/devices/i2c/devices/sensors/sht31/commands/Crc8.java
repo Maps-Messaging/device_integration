@@ -20,6 +20,10 @@
 package io.mapsmessaging.devices.i2c.devices.sensors.sht31.commands;
 
 public class Crc8 {
+  private Crc8() {
+    //private
+  }
+
   public static byte compute(byte[] data, int offset, int length) {
     int crc = 0xFF;
     for (int i = offset; i < offset + length; i++) {
@@ -34,9 +38,5 @@ public class Crc8 {
 
   public static boolean check(byte[] data, int offset) {
     return compute(data, offset, 2) == data[offset + 2];
-  }
-
-  private Crc8() {
-    //private
   }
 }

@@ -22,18 +22,19 @@ package io.mapsmessaging.devices.serial.devices.sensors.sen0547;
 import io.mapsmessaging.devices.Device;
 import io.mapsmessaging.devices.DeviceType;
 import io.mapsmessaging.devices.deviceinterfaces.Sensor;
-import io.mapsmessaging.devices.sensorreadings.SensorReading;
-import io.mapsmessaging.devices.serial.devices.sensors.SerialDevice;
-import java.io.IOException;
-import java.time.Instant;
 import io.mapsmessaging.devices.queue.HardwareQueue;
 import io.mapsmessaging.devices.queue.HardwareRingBuffer;
+import io.mapsmessaging.devices.sensorreadings.SensorReading;
+import io.mapsmessaging.devices.serial.devices.sensors.SerialDevice;
+
+import java.io.IOException;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 
 public class Stl19pSensor implements Device, Sensor, HardwareQueue<Stl19pSensor.Scan> {
 
@@ -42,20 +43,19 @@ public class Stl19pSensor implements Device, Sensor, HardwareQueue<Stl19pSensor.
   static final int FRAME_HEADER = 0x54;
   static final int FRAME_VER_LEN = 0x2C;
   static final int MAX_QUEUED_SCANS = 20;
-
+  private static final int DETAILED_REVOLUTIONS = 7;
   private final SerialDevice serialPort;
   private final byte[] frameBuffer = new byte[FRAME_LENGTH];
   private final byte[] readBuffer = new byte[1024];
-  private static final int DETAILED_REVOLUTIONS = 7;
   private final List<Point> currentScan = new ArrayList<>(3500);
   private final HardwareRingBuffer<Scan> scanQueue = new HardwareRingBuffer<>(MAX_QUEUED_SCANS);
   private final HardwareRingBuffer<Scan> detailedQueue = new HardwareRingBuffer<>(MAX_QUEUED_SCANS);
   private final HardwareRingBuffer<Stl19pScanDiffer.ScanChange> changeQueue = new HardwareRingBuffer<>(64);
   private final Stl19pScanDiffer differ = new Stl19pScanDiffer(Stl19pScanDiffer.DEFAULT_THRESHOLD_MM);
-  // Reference baseline advances only after a meaningful change; slow changes accumulate.
-  private Scan referenceScan;
   private final List<SensorReading<?>> readings;
   private final Thread readerThread;
+  // Reference baseline advances only after a meaningful change; slow changes accumulate.
+  private Scan referenceScan;
   private int completedRevolutions;
 
   private int frameIndex;
@@ -73,6 +73,25 @@ public class Stl19pSensor implements Device, Sensor, HardwareQueue<Stl19pSensor.
     readerThread = new Thread(this::readLoop, "stl19p-" + serialPort.getSystemPortName());
     readerThread.setDaemon(true);
     readerThread.start();
+  }
+
+  static int crc8(byte[] data, int length) {
+    int crc = 0;
+    for (int index = 0; index < length; index++) {
+      crc ^= data[index] & 0xFF;
+      for (int bit = 0; bit < 8; bit++) {
+        if ((crc & 0x80) != 0) {
+          crc = ((crc << 1) ^ 0x4D) & 0xFF;
+        } else {
+          crc = (crc << 1) & 0xFF;
+        }
+      }
+    }
+    return crc;
+  }
+
+  private static int unsignedShortLittleEndian(byte[] data, int offset) {
+    return (data[offset] & 0xFF) | ((data[offset + 1] & 0xFF) << 8);
   }
 
   @Override
@@ -112,26 +131,66 @@ public class Stl19pSensor implements Device, Sensor, HardwareQueue<Stl19pSensor.
     readerThread.interrupt();
   }
 
-  /** Compatibility accessor; returns immediately, including null when empty. */
+  /**
+   * Compatibility accessor; returns immediately, including null when empty.
+   */
   public Scan readScan() {
     return getData();
   }
 
-  @Override public Scan getData() { return scanQueue.getData(); }
-  @Override public int queueDepth() { return scanQueue.queueDepth(); }
-  @Override public boolean hasData() { return scanQueue.hasData(); }
-  @Override public boolean hasOverrun() { return scanQueue.hasOverrun(); }
+  @Override
+  public Scan getData() {
+    return scanQueue.getData();
+  }
 
-  /** Independent FIFO for meaningful scan changes. */
-  public HardwareQueue<Stl19pScanDiffer.ScanChange> changes() { return changeQueue; }
-  public int getChangeThresholdMm() { return differ.getThresholdMm(); }
-  public void setChangeThresholdMm(int thresholdMm) { differ.setThresholdMm(thresholdMm); }
-  public IOException getReaderException() { return readerException; }
+  @Override
+  public int queueDepth() {
+    return scanQueue.queueDepth();
+  }
 
-  int getQueuedScanCount() { return scanQueue.queueDepth(); }
+  @Override
+  public boolean hasData() {
+    return scanQueue.hasData();
+  }
 
-  /** Independent FIFO of detailed seven-revolution records. */
-  public HardwareQueue<Scan> detailed() { return detailedQueue; }
+  @Override
+  public boolean hasOverrun() {
+    return scanQueue.hasOverrun();
+  }
+
+  /**
+   * Independent FIFO for meaningful scan changes.
+   */
+  public HardwareQueue<Stl19pScanDiffer.ScanChange> changes() {
+    return changeQueue;
+  }
+
+  public int getChangeThresholdMm() {
+    return differ.getThresholdMm();
+  }
+
+  public void setChangeThresholdMm(int thresholdMm) {
+    differ.setThresholdMm(thresholdMm);
+  }
+
+  public IOException getReaderException() {
+    return readerException;
+  }
+
+  private void setReaderException(IOException exception) {
+    readerException = exception;
+  }
+
+  int getQueuedScanCount() {
+    return scanQueue.queueDepth();
+  }
+
+  /**
+   * Independent FIFO of detailed seven-revolution records.
+   */
+  public HardwareQueue<Scan> detailed() {
+    return detailedQueue;
+  }
 
   private void readLoop() {
     while (running) {
@@ -157,10 +216,6 @@ public class Stl19pSensor implements Device, Sensor, HardwareQueue<Stl19pSensor.
 
       processBytes(readBuffer, count);
     }
-  }
-
-  private void setReaderException(IOException exception) {
-    readerException = exception;
   }
 
   private void processBytes(byte[] data, int length) {
@@ -227,7 +282,8 @@ public class Stl19pSensor implements Device, Sensor, HardwareQueue<Stl19pSensor.
         List<Point> points = new ArrayList<>(currentScan.size());
         for (Point sample : currentScan) {
           double angle = Math.round(sample.angleDegrees * 100.0) / 100.0;
-          if (angle >= 360.0) angle -= 360.0;
+          if (angle >= 360.0)
+            angle -= 360.0;
           points.add(new Point(angle, sample.distanceMm, sample.intensity));
         }
         points.sort(Comparator.comparingDouble(Point::getAngleDegrees));
@@ -236,7 +292,8 @@ public class Stl19pSensor implements Device, Sensor, HardwareQueue<Stl19pSensor.
         completedRevolutions = 0;
       }
       scanStarted = true;
-      if (currentScan.isEmpty()) currentScanTimestamp = Instant.now().toString();
+      if (currentScan.isEmpty())
+        currentScanTimestamp = Instant.now().toString();
     }
 
     if (scanStarted) {
@@ -259,28 +316,10 @@ public class Stl19pSensor implements Device, Sensor, HardwareQueue<Stl19pSensor.
     }
   }
 
-  static int crc8(byte[] data, int length) {
-    int crc = 0;
-    for (int index = 0; index < length; index++) {
-      crc ^= data[index] & 0xFF;
-      for (int bit = 0; bit < 8; bit++) {
-        if ((crc & 0x80) != 0) {
-          crc = ((crc << 1) ^ 0x4D) & 0xFF;
-        } else {
-          crc = (crc << 1) & 0xFF;
-        }
-      }
-    }
-    return crc;
-  }
-
-  private static int unsignedShortLittleEndian(byte[] data, int offset) {
-    return (data[offset] & 0xFF) | ((data[offset + 1] & 0xFF) << 8);
-  }
-
   public static final class Scan {
     private final String timestamp;
     private final List<Point> points;
+
     private Scan(String timestamp, List<Point> points) {
       this.timestamp = timestamp;
       this.points = List.copyOf(points);

@@ -98,13 +98,7 @@ public class StatusRegister extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new StatusData(
-        isOscillatorStopped(),
-        isEnabled32K(),
-        isBusy(),
-        isAlarm2FlagSet(),
-        isAlarm1FlagSet()
-    );
+    return new StatusData(isOscillatorStopped(), isEnabled32K(), isBusy(), isAlarm2FlagSet(), isAlarm1FlagSet());
   }
 }
 

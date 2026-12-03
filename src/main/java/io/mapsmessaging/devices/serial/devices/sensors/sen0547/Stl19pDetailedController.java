@@ -12,9 +12,12 @@ import io.mapsmessaging.devices.serial.SerialDeviceController;
 import io.mapsmessaging.devices.serial.devices.sensors.SerialDevice;
 import io.mapsmessaging.schemas.config.SchemaConfig;
 import io.mapsmessaging.schemas.config.impl.JsonSchemaConfig;
+
 import java.io.IOException;
 
-/** Detailed, sorted polar record from seven complete revolutions of the shared LiDAR. */
+/**
+ * Detailed, sorted polar record from seven complete revolutions of the shared LiDAR.
+ */
 public final class Stl19pDetailedController extends ComputedSerialDeviceController {
 
   private final Stl19pSensor sensor;
@@ -23,10 +26,25 @@ public final class Stl19pDetailedController extends ComputedSerialDeviceControll
     this.sensor = sensor;
   }
 
-  @Override public String getComputedDeviceSuffix() { return "detailed"; }
-  @Override public String getName() { return "SEN0547_detailed"; }
-  @Override public String getDescription() { return "Sorted STL-19P measurements from seven complete revolutions"; }
-  @Override public DeviceType getType() { return DeviceType.SENSOR; }
+  @Override
+  public String getComputedDeviceSuffix() {
+    return "detailed";
+  }
+
+  @Override
+  public String getName() {
+    return "SEN0547_detailed";
+  }
+
+  @Override
+  public String getDescription() {
+    return "Sorted STL-19P measurements from seven complete revolutions";
+  }
+
+  @Override
+  public DeviceType getType() {
+    return DeviceType.SENSOR;
+  }
 
   @Override
   public SerialDeviceController mount(SerialDevice device) throws IOException {
@@ -98,19 +116,20 @@ public final class Stl19pDetailedController extends ComputedSerialDeviceControll
   @Override
   protected byte[] readComputedState() {
     Stl19pSensor.Scan scan = sensor.detailed().getData();
-    if (scan == null) return null;
+    if (scan == null)
+      return null;
     JsonObject result = new JsonObject();
     result.addProperty("hasData", true);
     result.addProperty("timestamp", scan.getTimestamp());
-      JsonArray points = new JsonArray();
-      for (Stl19pSensor.Point sample : scan.getPoints()) {
-        JsonObject point = new JsonObject();
-        point.addProperty("angle", sample.getAngleDegrees());
-        point.addProperty("distance", sample.getDistanceMm());
-        point.addProperty("intensity", sample.getIntensity());
-        points.add(point);
-      }
-      result.add("points", points);
+    JsonArray points = new JsonArray();
+    for (Stl19pSensor.Point sample : scan.getPoints()) {
+      JsonObject point = new JsonObject();
+      point.addProperty("angle", sample.getAngleDegrees());
+      point.addProperty("distance", sample.getDistanceMm());
+      point.addProperty("intensity", sample.getIntensity());
+      points.add(point);
+    }
+    result.add("points", points);
     return convert(result);
   }
 

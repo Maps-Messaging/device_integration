@@ -73,9 +73,11 @@ public class BufferedRegister extends Register {
   public String toString(int len) {
     StringBuilder stringBuilder = new StringBuilder();
     for (int x = 0; x < length; x++) {
-      if (x != 0) stringBuilder.append("\t");
+      if (x != 0)
+        stringBuilder.append("\t");
       stringBuilder.append(displayRegister(len, getAddress() + x, data[getAddress() + x]));
-      if (x < length - 1) stringBuilder.append("\n");
+      if (x < length - 1)
+        stringBuilder.append("\n");
     }
     return stringBuilder.toString();
   }

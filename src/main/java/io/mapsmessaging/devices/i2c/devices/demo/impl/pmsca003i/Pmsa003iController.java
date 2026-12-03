@@ -41,6 +41,11 @@ public class Pmsa003iController extends I2cDemoController {
     sensor = null;
   }
 
+  public Pmsa003iController(AddressableDevice device) {
+    super(device);
+    sensor = new Pmsa003iSensor(device);
+  }
+
   @Override
   public String getName() {
     return "Demo PMSA003I";
@@ -49,11 +54,6 @@ public class Pmsa003iController extends I2cDemoController {
   @Override
   public String getDescription() {
     return "Demo Air Quality sensor";
-  }
-
-  public Pmsa003iController(AddressableDevice device) {
-    super(device);
-    sensor = new Pmsa003iSensor(device);
   }
 
   public I2CDevice getDevice() {

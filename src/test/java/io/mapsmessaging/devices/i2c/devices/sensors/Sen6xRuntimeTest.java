@@ -1,31 +1,21 @@
 package io.mapsmessaging.devices.i2c.devices.sensors;
 
-import static io.mapsmessaging.devices.i2c.devices.sensors.Sen6xProtocolTest.frame;
-import static io.mapsmessaging.devices.i2c.devices.sensors.Sen6xProtocolTest.helper;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.Sen65Sensor;
-import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.Sen66Sensor;
-import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.Sen68Sensor;
-import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.Sen6xSensor;
-import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.Sen6xCommandHelper;
+import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.*;
 import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.commands.Sen65MeasurementManager;
 import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.commands.Sen6xMeasurementManager;
 import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.data.MeasurementBlock;
 import io.mapsmessaging.devices.sensorreadings.SensorReading;
+import org.junit.jupiter.api.Test;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.Test;
+import java.util.concurrent.*;
+
+import static io.mapsmessaging.devices.i2c.devices.sensors.Sen6xProtocolTest.frame;
+import static io.mapsmessaging.devices.i2c.devices.sensors.Sen6xProtocolTest.helper;
+import static org.junit.jupiter.api.Assertions.*;
 
 class Sen6xRuntimeTest {
 
@@ -40,7 +30,7 @@ class Sen6xRuntimeTest {
   void cacheExpiresWhenNoNewMeasurementsArrive() throws Exception {
     ScriptedI2CDevice bus = new ScriptedI2CDevice(0x6b, frame(1), frame(100, 250, 400, 1000, 5000, 4000, 1000, 10), frame(0));
     Sen65MeasurementManager manager = new Sen65MeasurementManager(helper(bus));
-    assertEquals(25.0f, manager.getMeasurementBlock().getPm2_5());
+    assertEquals(25.0f, manager.getMeasurementBlock().pm2_5());
     expire(manager);
     assertThrows(IOException.class, manager::getMeasurementBlock);
   }
@@ -107,7 +97,7 @@ class Sen6xRuntimeTest {
     expire(sensor.getMeasurementManager());
     ScriptedI2CDevice bus = (ScriptedI2CDevice) sensor.getDevice();
     bus.writes().clear();
-    assertEquals(25.0f, sensor.getMeasurementManager().getMeasurementBlock().getPm2_5());
+    assertEquals(25.0f, sensor.getMeasurementManager().getMeasurementBlock().pm2_5());
     assertFalse(commands(bus).contains(0xd304));
   }
 
@@ -163,7 +153,7 @@ class Sen6xRuntimeTest {
       assertTrue(stopping.await(5, TimeUnit.SECONDS));
       assertFalse(stopSent.await(100, TimeUnit.MILLISECONDS), "Stop command overlapped an active measurement read");
       finishDecoding.countDown();
-      assertEquals(25.0f, measurement.get(5, TimeUnit.SECONDS).getPm2_5());
+      assertEquals(25.0f, measurement.get(5, TimeUnit.SECONDS).pm2_5());
       stop.get(5, TimeUnit.SECONDS);
       assertFalse(sensor.isMeasuring());
       assertEquals(0, stopSent.getCount());

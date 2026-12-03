@@ -38,6 +38,11 @@ public class Mcp23017Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  protected Mcp23017Controller(AddressableDevice device) throws IOException {
+    super(device);
+    sensor = new Mcp23017Device(device);
+  }
+
   @Override
   public String getName() {
     return "MCP23017";
@@ -46,11 +51,6 @@ public class Mcp23017Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "MCP23017 16 pin GPIO extender";
-  }
-
-  protected Mcp23017Controller(AddressableDevice device) throws IOException {
-    super(device);
-    sensor = new Mcp23017Device(device);
   }
 
   public DeviceType getType() {

@@ -27,6 +27,7 @@ import io.mapsmessaging.devices.sensorreadings.FloatSensorReading;
 import io.mapsmessaging.devices.sensorreadings.ReadingSupplier;
 import io.mapsmessaging.devices.sensorreadings.SensorReading;
 import io.mapsmessaging.logging.LoggerFactory;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -41,13 +42,6 @@ public class Mpu6050Sensor extends I2CDevice implements Sensor {
   private static final float GYRO_RANGE = (float) Math.toRadians(250);
   private final List<SensorReading<?>> readings;
   private final ThreadLocal<SampleState> sampleState = new ThreadLocal<>();
-
-  private record Sample(float ax, float ay, float az, float temperature, float gx, float gy, float gz) { }
-
-  private static final class SampleState {
-    private Sample sample;
-    private IOException failure;
-  }
 
   public Mpu6050Sensor(AddressableDevice device) throws IOException {
     super(device, LoggerFactory.getLogger(Mpu6050Sensor.class));
@@ -66,14 +60,7 @@ public class Mpu6050Sensor extends I2CDevice implements Sensor {
     write(0x1b, (byte) 0x00); // +/-250 degrees/s, 131 LSB per degree/s.
     write(0x1c, (byte) 0x00); // +/-2 g, 16384 LSB/g.
     delay(100);
-    readings = generateSensorReadings(List.of(
-        acceleration("x_acceleration", "X-axis acceleration", this::getXAcceleration),
-        acceleration("y_acceleration", "Y-axis acceleration", this::getYAcceleration),
-        acceleration("z_acceleration", "Z-axis acceleration", this::getZAcceleration),
-        angularVelocity("x_angular_velocity", "X-axis angular velocity", this::getXAngularVelocity),
-        angularVelocity("y_angular_velocity", "Y-axis angular velocity", this::getYAngularVelocity),
-        angularVelocity("z_angular_velocity", "Z-axis angular velocity", this::getZAngularVelocity),
-        new FloatSensorReading("temperature", "°C", "Internal die temperature", 36.53f, true, -40f, 85f, 2, this::getTemperature)));
+    readings = generateSensorReadings(List.of(acceleration("x_acceleration", "X-axis acceleration", this::getXAcceleration), acceleration("y_acceleration", "Y-axis acceleration", this::getYAcceleration), acceleration("z_acceleration", "Z-axis acceleration", this::getZAcceleration), angularVelocity("x_angular_velocity", "X-axis angular velocity", this::getXAngularVelocity), angularVelocity("y_angular_velocity", "Y-axis angular velocity", this::getYAngularVelocity), angularVelocity("z_angular_velocity", "Z-axis angular velocity", this::getZAngularVelocity), new FloatSensorReading("temperature", "°C", "Internal die temperature", 36.53f, true, -40f, 85f, 2, this::getTemperature)));
   }
 
   private static FloatSensorReading acceleration(String name, String description, ReadingSupplier<Float> supplier) {
@@ -84,13 +71,24 @@ public class Mpu6050Sensor extends I2CDevice implements Sensor {
     return new FloatSensorReading(name, "rad/s", description, 0f, true, -GYRO_RANGE, GYRO_RANGE, 6, supplier);
   }
 
-  void beginSample() { sampleState.set(new SampleState()); }
-  void endSample() { sampleState.remove(); }
+  private static short word(byte[] data, int offset) {
+    return (short) (((data[offset] & 0xff) << 8) | (data[offset + 1] & 0xff));
+  }
+
+  void beginSample() {
+    sampleState.set(new SampleState());
+  }
+
+  void endSample() {
+    sampleState.remove();
+  }
 
   private Sample getSample() throws IOException {
     SampleState state = sampleState.get();
-    if (state == null) return readSample();
-    if (state.failure != null) throw state.failure;
+    if (state == null)
+      return readSample();
+    if (state.failure != null)
+      throw state.failure;
     if (state.sample == null) {
       try {
         state.sample = readSample();
@@ -107,22 +105,36 @@ public class Mpu6050Sensor extends I2CDevice implements Sensor {
     if (readRegister(0x3b, data, 0, data.length) != data.length) {
       throw new IOException("Incomplete MPU6050 measurement response");
     }
-    return new Sample(word(data, 0) * ACCELERATION_SCALE, word(data, 2) * ACCELERATION_SCALE,
-        word(data, 4) * ACCELERATION_SCALE, word(data, 6) / 340f + 36.53f,
-        word(data, 8) * GYRO_SCALE, word(data, 10) * GYRO_SCALE, word(data, 12) * GYRO_SCALE);
+    return new Sample(word(data, 0) * ACCELERATION_SCALE, word(data, 2) * ACCELERATION_SCALE, word(data, 4) * ACCELERATION_SCALE, word(data, 6) / 340f + 36.53f, word(data, 8) * GYRO_SCALE, word(data, 10) * GYRO_SCALE, word(data, 12) * GYRO_SCALE);
   }
 
-  private static short word(byte[] data, int offset) {
-    return (short) (((data[offset] & 0xff) << 8) | (data[offset + 1] & 0xff));
+  public float getXAcceleration() throws IOException {
+    return getSample().ax();
   }
 
-  public float getXAcceleration() throws IOException { return getSample().ax(); }
-  public float getYAcceleration() throws IOException { return getSample().ay(); }
-  public float getZAcceleration() throws IOException { return getSample().az(); }
-  public float getXAngularVelocity() throws IOException { return getSample().gx(); }
-  public float getYAngularVelocity() throws IOException { return getSample().gy(); }
-  public float getZAngularVelocity() throws IOException { return getSample().gz(); }
-  public float getTemperature() throws IOException { return getSample().temperature(); }
+  public float getYAcceleration() throws IOException {
+    return getSample().ay();
+  }
+
+  public float getZAcceleration() throws IOException {
+    return getSample().az();
+  }
+
+  public float getXAngularVelocity() throws IOException {
+    return getSample().gx();
+  }
+
+  public float getYAngularVelocity() throws IOException {
+    return getSample().gy();
+  }
+
+  public float getZAngularVelocity() throws IOException {
+    return getSample().gz();
+  }
+
+  public float getTemperature() throws IOException {
+    return getSample().temperature();
+  }
 
   @Override
   public boolean isConnected() {
@@ -133,8 +145,31 @@ public class Mpu6050Sensor extends I2CDevice implements Sensor {
     }
   }
 
-  @Override public String getName() { return "MPU6050"; }
-  @Override public String getDescription() { return "MPU-6050 six-axis accelerometer and gyroscope"; }
-  @Override public DeviceType getType() { return DeviceType.SENSOR; }
-  @Override public List<SensorReading<?>> getReadings() { return readings; }
+  @Override
+  public String getName() {
+    return "MPU6050";
+  }
+
+  @Override
+  public String getDescription() {
+    return "MPU-6050 six-axis accelerometer and gyroscope";
+  }
+
+  @Override
+  public DeviceType getType() {
+    return DeviceType.SENSOR;
+  }
+
+  @Override
+  public List<SensorReading<?>> getReadings() {
+    return readings;
+  }
+
+  private record Sample(float ax, float ay, float az, float temperature, float gx, float gy, float gz) {
+  }
+
+  private static final class SampleState {
+    private Sample sample;
+    private IOException failure;
+  }
 }

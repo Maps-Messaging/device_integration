@@ -38,6 +38,11 @@ public class AM2315Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  protected AM2315Controller(AddressableDevice device) throws IOException {
+    super(device);
+    sensor = new AM2315Sensor(device);
+  }
+
   @Override
   public String getName() {
     return "AM2315";
@@ -46,11 +51,6 @@ public class AM2315Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "AM2315 encased Temperature and Humidity Sensor";
-  }
-
-  protected AM2315Controller(AddressableDevice device) throws IOException {
-    super(device);
-    sensor = new AM2315Sensor(device);
   }
 
   public I2CDevice getDevice() {

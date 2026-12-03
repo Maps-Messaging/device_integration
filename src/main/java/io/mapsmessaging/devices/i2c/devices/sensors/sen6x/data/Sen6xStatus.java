@@ -30,38 +30,55 @@ public class Sen6xStatus {
     this.bits = BitSet.valueOf(new long[]{rawStatus & 0xFFFFFFFFL});
   }
 
-  public boolean isFanError()         { return bits.get(4); }
-  public boolean isRhtError()         { return bits.get(6); }
-  public boolean isGasError()         { return bits.get(7); }
-  public boolean isCo2_2Error()       { return bits.get(9); }
-  public boolean isHchoError()        { return bits.get(10); }
-  public boolean isPmError()          { return bits.get(11); }
-  public boolean isCo2_1Error()       { return bits.get(12); }
+  public boolean isFanError() {
+    return bits.get(4);
+  }
+
+  public boolean isRhtError() {
+    return bits.get(6);
+  }
+
+  public boolean isGasError() {
+    return bits.get(7);
+  }
+
+  public boolean isCo2_2Error() {
+    return bits.get(9);
+  }
+
+  public boolean isHchoError() {
+    return bits.get(10);
+  }
+
+  public boolean isPmError() {
+    return bits.get(11);
+  }
+
+  public boolean isCo2_1Error() {
+    return bits.get(12);
+  }
+
   /**
    * Bit 15 is reserved; retained for source compatibility.
+   *
    * @deprecated SEN6x does not define a compensation-active status bit.
    */
   @SuppressWarnings("java:S1133") // Retain the deprecated API until a breaking release.
   @Deprecated(since = "3.1.2", forRemoval = false)
-  public boolean isCompensationActive()  { return false; }
-  public boolean isSpeedWarning()     { return bits.get(21); }
+  public boolean isCompensationActive() {
+    return false;
+  }
+
+  public boolean isSpeedWarning() {
+    return bits.get(21);
+  }
 
   public boolean anyError() {
-    return isFanError() || isRhtError() || isGasError() || isCo2_1Error() ||
-        isCo2_2Error() || isHchoError() || isPmError();
+    return isFanError() || isRhtError() || isGasError() || isCo2_1Error() || isCo2_2Error() || isHchoError() || isPmError();
   }
 
   @Override
   public String toString() {
-    return "Sen6xStatus{" +
-        "Fan=" + isFanError() +
-        ", RH&T=" + isRhtError() +
-        ", GAS=" + isGasError() +
-        ", CO2-1=" + isCo2_1Error() +
-        ", CO2-2=" + isCo2_2Error() +
-        ", HCHO=" + isHchoError() +
-        ", PM=" + isPmError() +
-        ", SPEED-Warn=" + isSpeedWarning() +
-        '}';
+    return "Sen6xStatus{" + "Fan=" + isFanError() + ", RH&T=" + isRhtError() + ", GAS=" + isGasError() + ", CO2-1=" + isCo2_1Error() + ", CO2-2=" + isCo2_2Error() + ", HCHO=" + isHchoError() + ", PM=" + isPmError() + ", SPEED-Warn=" + isSpeedWarning() + '}';
   }
 }

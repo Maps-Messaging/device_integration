@@ -23,8 +23,7 @@ import lombok.Getter;
 
 @Getter
 public enum AcquireMode {
-  INITIATIVE((byte) 0x03),
-  PASSIVITY((byte) 0x04);
+  INITIATIVE((byte) 0x03), PASSIVITY((byte) 0x04);
 
   private final byte value;
 

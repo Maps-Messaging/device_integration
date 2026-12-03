@@ -21,30 +21,9 @@ package io.mapsmessaging.devices.i2c.devices.sensors.bno055;
 
 public class SystemStatusError {
 
-  private final String[] StateString = {
-      "Idle",
-      "Error",
-      "Initialise Peripherals",
-      "System Initialisation",
-      "Self Test",
-      "Fusion Algorithm",
-      "No Fusion",
-      "Unknown"
-  };
+  private final String[] StateString = {"Idle", "Error", "Initialise Peripherals", "System Initialisation", "Self Test", "Fusion Algorithm", "No Fusion", "Unknown"};
 
-  private final String[] ErrorString = {
-      "No error",
-      "Peripheral initialization error",
-      "System initialization error",
-      "Self test result failed",
-      "Register map value out of range",
-      "Register map address out of range",
-      "Register map write error",
-      "BNO low power mode not available for selected operation mode",
-      "Accelerometer power mode not available",
-      "Fusion algorithm configuration error",
-      "Sensor configuration error"
-  };
+  private final String[] ErrorString = {"No error", "Peripheral initialization error", "System initialization error", "Self test result failed", "Register map value out of range", "Register map address out of range", "Register map write error", "BNO low power mode not available for selected operation mode", "Accelerometer power mode not available", "Fusion algorithm configuration error", "Sensor configuration error"};
 
   private final int system;
   private final int selftest;
@@ -136,7 +115,7 @@ public class SystemStatusError {
   }
 
   public String toString() {
-    return new StringBuilder().append("System Status:\n").append("\tState:").append(getStateString()).append("\n").append("\tError:").append(getErrorString()).append("\n").append("\tAccel:").append(selfTestAccelerometer()).append(" Magnetometer:").append(selfTestMagnetometer()).append(" Gyroscope:").append(selfTestGyroscope()).append(" MCU:").append(selfTestMCU()).append("\n").toString();
+    return "System Status:\n" + "\tState:" + getStateString() + "\n" + "\tError:" + getErrorString() + "\n" + "\tAccel:" + selfTestAccelerometer() + " Magnetometer:" + selfTestMagnetometer() + " Gyroscope:" + selfTestGyroscope() + " MCU:" + selfTestMCU() + "\n";
   }
 
 
@@ -145,8 +124,7 @@ public class SystemStatusError {
   }
 
   public enum Error {
-    NoError, Peripheral, SystemInit, SelfTest, ValueOutOfRange, AddressOutOfRange,
-    MapWrite, LowPower, AccelPowerMode, FusionConfig, Sensor, Unknown
+    NoError, Peripheral, SystemInit, SelfTest, ValueOutOfRange, AddressOutOfRange, MapWrite, LowPower, AccelPowerMode, FusionConfig, Sensor, Unknown
   }
 
 }

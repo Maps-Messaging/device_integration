@@ -24,21 +24,11 @@ import java.io.IOException;
 public class NoxIndexMeasurementCommand extends AbstractMeasurementCommand {
 
   public NoxIndexMeasurementCommand(Sen6xMeasurementManager manager) {
-    super(
-        manager,
-        "noxIndex",
-        "index",
-        "Nitrogen Oxides index",
-        20.0f,
-        true,
-        0.0f,
-        500.0f,
-        0
-    );
+    super(manager, "noxIndex", "index", "Nitrogen Oxides index", 20.0f, true, 0.0f, 500.0f, 0);
   }
 
   @Override
   public float getValue() throws IOException {
-    return manager.getMeasurementBlock().getNoxIndex();
+    return manager.getMeasurementBlock().noxIndex();
   }
 }

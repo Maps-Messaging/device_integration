@@ -10,19 +10,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Validates a primary's computed endpoints before registering any of them. */
+/**
+ * Validates a primary's computed endpoints before registering any of them.
+ */
 public final class ComputedDeviceRegistration {
 
-  private ComputedDeviceRegistration() {}
+  private ComputedDeviceRegistration() {
+  }
 
-  public static <T extends DeviceController> Map<String, T> collect(
-      DeviceController primary, String primaryKey, Class<T> type, Map<String, ?> existing) throws IOException {
+  public static <T extends DeviceController> Map<String, T> collect(DeviceController primary, String primaryKey, Class<T> type, Map<String, ?> existing) throws IOException {
     Objects.requireNonNull(primary, "primary");
     Objects.requireNonNull(primaryKey, "primaryKey");
     Map<String, T> computed = new LinkedHashMap<>();
-    if (!primary.hasComputedDevices()) return computed;
+    if (!primary.hasComputedDevices())
+      return computed;
     List<? extends DeviceController> candidates = primary.getComputedDevices();
-    if (candidates == null) throw new IOException("Computed device list must not be null");
+    if (candidates == null)
+      throw new IOException("Computed device list must not be null");
     for (DeviceController candidate : candidates) {
       if (candidate == null || candidate == primary || !type.isInstance(candidate)) {
         throw new IOException("Invalid computed controller for " + primary.getName());

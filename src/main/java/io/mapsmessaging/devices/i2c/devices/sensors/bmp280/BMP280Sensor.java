@@ -26,9 +26,10 @@ import io.mapsmessaging.devices.impl.AddressableDevice;
 import io.mapsmessaging.devices.sensorreadings.FloatSensorReading;
 import io.mapsmessaging.devices.sensorreadings.SensorReading;
 import io.mapsmessaging.logging.LoggerFactory;
+import lombok.Getter;
+
 import java.io.IOException;
 import java.util.List;
-import lombok.Getter;
 
 public class BMP280Sensor extends I2CDevice implements Sensor {
 
@@ -60,10 +61,8 @@ public class BMP280Sensor extends I2CDevice implements Sensor {
     if (calibration[0] == 0 || calibration[0] == 0xffff || calibration[3] == 0 || calibration[3] == 0xffff) {
       throw new IOException("Invalid BMP280 calibration coefficients");
     }
-    FloatSensorReading temperatureReading = new FloatSensorReading(
-        "temperature", "°C", "Temperature reading from BMP280 sensor", 25.0f, true, -40f, 85f, 1, this::getTemperature);
-    FloatSensorReading pressureReading = new FloatSensorReading(
-        "pressure", "hPa", "Pressure reading from BMP280 sensor", 1013.25f, true, 300f, 1100f, 1, this::getPressure);
+    FloatSensorReading temperatureReading = new FloatSensorReading("temperature", "°C", "Temperature reading from BMP280 sensor", 25.0f, true, -40f, 85f, 1, this::getTemperature);
+    FloatSensorReading pressureReading = new FloatSensorReading("pressure", "hPa", "Pressure reading from BMP280 sensor", 1013.25f, true, 300f, 1100f, 1, this::getPressure);
     readings = generateSensorReadings(List.of(temperatureReading, pressureReading));
   }
 
@@ -129,8 +128,7 @@ public class BMP280Sensor extends I2CDevice implements Sensor {
     }
     // Bosch BMP280 datasheet section 8.1 floating point compensation, pressure in Pa.
     double temperatureDelta = rawTemperature / 131072.0 - calibration[0] / 8192.0;
-    double fineTemperature = (rawTemperature / 16384.0 - calibration[0] / 1024.0) * calibration[1]
-        + temperatureDelta * temperatureDelta * calibration[2];
+    double fineTemperature = (rawTemperature / 16384.0 - calibration[0] / 1024.0) * calibration[1] + temperatureDelta * temperatureDelta * calibration[2];
     double first = ((int) fineTemperature) / 2.0 - 64000.0;
     double second = first * first * calibration[8] / 32768.0 + first * calibration[7] * 2.0;
     second = second / 4.0 + calibration[6] * 65536.0;
@@ -140,8 +138,7 @@ public class BMP280Sensor extends I2CDevice implements Sensor {
       throw new IOException("BMP280 pressure calibration divisor is zero");
     }
     double pressurePa = (1048576.0 - rawPressure - second / 4096.0) * 6250.0 / first;
-    pressurePa += (calibration[11] * pressurePa * pressurePa / 2147483648.0
-        + pressurePa * calibration[10] / 32768.0 + calibration[9]) / 16.0;
+    pressurePa += (calibration[11] * pressurePa * pressurePa / 2147483648.0 + pressurePa * calibration[10] / 32768.0 + calibration[9]) / 16.0;
     temperature = (float) (fineTemperature / 5120.0);
     pressure = (float) (pressurePa / 100.0);
     lastRead = System.currentTimeMillis() + 100;

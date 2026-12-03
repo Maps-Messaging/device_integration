@@ -28,13 +28,12 @@ import java.io.UncheckedIOException;
 @Getter
 public class SensorReading<T> {
 
+  protected final ReadingSupplier<T> supplier;
   private final String name;
   private final String unit;
   private final String description;
   private final T example;
   private final boolean readOnly;
-
-  protected final ReadingSupplier<T> supplier;
 
   protected SensorReading(String name, String unit, String description, T example, boolean readOnly, ReadingSupplier<T> valueSupplier) {
     this.name = name;

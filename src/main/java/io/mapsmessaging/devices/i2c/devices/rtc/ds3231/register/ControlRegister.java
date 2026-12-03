@@ -118,14 +118,7 @@ public class ControlRegister extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new ControlData(
-        isOscillatorEnabled(),
-        isSquareWaveEnabled(),
-        isConvertTemperatureEnabled(),
-        getSquareWaveFrequency(),
-        isSquareWaveInterruptEnabled(),
-        isAlarm1InterruptEnabled(),
-        isAlarm2InterruptEnabled());
+    return new ControlData(isOscillatorEnabled(), isSquareWaveEnabled(), isConvertTemperatureEnabled(), getSquareWaveFrequency(), isSquareWaveInterruptEnabled(), isAlarm1InterruptEnabled(), isAlarm2InterruptEnabled());
   }
 }
 

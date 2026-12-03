@@ -29,8 +29,8 @@ import io.mapsmessaging.devices.i2c.devices.sensors.scd41.registers.*;
 import io.mapsmessaging.devices.impl.AddressableDevice;
 import io.mapsmessaging.devices.sensorreadings.FloatSensorReading;
 import io.mapsmessaging.devices.sensorreadings.IntegerSensorReading;
-import io.mapsmessaging.devices.sensorreadings.SensorReading;
 import io.mapsmessaging.devices.sensorreadings.ReadingSupplier;
+import io.mapsmessaging.devices.sensorreadings.SensorReading;
 import io.mapsmessaging.logging.LoggerFactory;
 import lombok.Getter;
 
@@ -71,40 +71,11 @@ public class Scd41Sensor extends I2CDevice implements Sensor, Resetable, PowerMa
     sensorConfigurationRegister = new SensorConfigurationRegister(this);
     powerManagementRegister = new PowerManagementRegister(this);
 
-    IntegerSensorReading co2Sensor = new IntegerSensorReading(
-        "CO₂",
-        "ppm",
-        "Carbon dioxide concentration from SCD41 sensor",
-        400,
-        true,
-        0,
-        5000,
-        () -> readMeasurement(readMeasurementRegister::getCo2)
-    );
+    IntegerSensorReading co2Sensor = new IntegerSensorReading("CO₂", "ppm", "Carbon dioxide concentration from SCD41 sensor", 400, true, 0, 5000, () -> readMeasurement(readMeasurementRegister::getCo2));
 
-    FloatSensorReading humidity = new FloatSensorReading(
-        "humidity",
-        "%RH",
-        "Relative humidity from SCD41 sensor",
-        50.0f,
-        true,
-        0f,
-        100.0f,
-        2,
-        () -> readMeasurement(readMeasurementRegister::getHumidity)
-    );
+    FloatSensorReading humidity = new FloatSensorReading("humidity", "%RH", "Relative humidity from SCD41 sensor", 50.0f, true, 0f, 100.0f, 2, () -> readMeasurement(readMeasurementRegister::getHumidity));
 
-    FloatSensorReading temperature = new FloatSensorReading(
-        "temperature",
-        "°C",
-        "Ambient temperature from SCD41 sensor",
-        25.0f,
-        true,
-        -10f,
-        60.0f,
-        2,
-        () -> readMeasurement(readMeasurementRegister::getTemperature)
-    );
+    FloatSensorReading temperature = new FloatSensorReading("temperature", "°C", "Ambient temperature from SCD41 sensor", 25.0f, true, -10f, 60.0f, 2, () -> readMeasurement(readMeasurementRegister::getTemperature));
 
     readings = generateSensorReadings(List.of(co2Sensor, humidity, temperature));
     powerOnInternal();

@@ -32,6 +32,10 @@ public class Quad7SegmentController extends HT16K33Controller {
   public Quad7SegmentController() {
   }
 
+  public Quad7SegmentController(AddressableDevice device) throws IOException {
+    super(new Quad7Segment(device), device);
+  }
+
   @Override
   public String getName() {
     return "HT16K33 - 7 Segment";
@@ -40,10 +44,6 @@ public class Quad7SegmentController extends HT16K33Controller {
   @Override
   public String getDescription() {
     return "Quad 7-Segment LED";
-  }
-
-  public Quad7SegmentController(AddressableDevice device) throws IOException {
-    super(new Quad7Segment(device), device);
   }
 
   public I2CDeviceController mount(AddressableDevice device) throws IOException {

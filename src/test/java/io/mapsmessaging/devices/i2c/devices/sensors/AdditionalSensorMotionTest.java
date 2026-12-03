@@ -1,12 +1,14 @@
 package io.mapsmessaging.devices.i2c.devices.sensors;
 
 import io.mapsmessaging.devices.i2c.devices.sensors.bno055.BNO055Sensor;
-import io.mapsmessaging.devices.i2c.devices.sensors.msa311.registers.OdrRegister;
 import io.mapsmessaging.devices.i2c.devices.sensors.msa311.data.OdrData;
+import io.mapsmessaging.devices.i2c.devices.sensors.msa311.registers.OdrRegister;
 import io.mapsmessaging.devices.i2c.devices.sensors.msa311.values.Odr;
 import io.mapsmessaging.devices.sensorreadings.Orientation;
-import java.io.IOException;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class AdditionalSensorMotionTest {
@@ -14,9 +16,9 @@ class AdditionalSensorMotionTest {
     SensorRegisterDevice device = new SensorRegisterDevice().put(0, 0xa0).put(0x1a, 0xa0, 5, 0xf0, 0xff, 0xd0, 2);
     try (BNO055Sensor sensor = new BNO055Sensor(device)) {
       Orientation result = sensor.getEuler();
-      assertEquals(90.0, result.getX());
-      assertEquals(-1.0, result.getY());
-      assertEquals(45.0, result.getZ());
+      assertEquals(90.0, result.x());
+      assertEquals(-1.0, result.y());
+      assertEquals(45.0, result.z());
     }
   }
   @Test void bnoAccelerationGravityAndMagneticFieldUseTheirPhysicalScales() throws Exception {
@@ -71,8 +73,8 @@ class AdditionalSensorMotionTest {
     assertFalse(result.isZAxisDisabled());
   }
   private static void assertVector(Orientation value, double x, double y, double z) {
-    assertEquals(x, value.getX(), .00001);
-    assertEquals(y, value.getY(), .00001);
-    assertEquals(z, value.getZ(), .00001);
+    assertEquals(x, value.x(), .00001);
+    assertEquals(y, value.y(), .00001);
+    assertEquals(z, value.z(), .00001);
   }
 }

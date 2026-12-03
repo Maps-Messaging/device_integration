@@ -32,10 +32,10 @@ public class Sen68MeasurementManager extends Sen6xMeasurementManager {
 
   @Override
   protected MeasurementBlock processResponse(byte[] raw) throws IOException {
-    if (raw.length < 18) throw new IOException("Invalid measurement block size");
+    if (raw.length < 18)
+      throw new IOException("Invalid measurement block size");
 
-    return new MeasurementBlock(
-        parseUnsignedMeasurement(raw, 0) / 10.0f,       // PM1.0
+    return new MeasurementBlock(parseUnsignedMeasurement(raw, 0) / 10.0f,       // PM1.0
         parseUnsignedMeasurement(raw, 2) / 10.0f,       // PM2.5
         parseUnsignedMeasurement(raw, 4) / 10.0f,       // PM4.0
         parseUnsignedMeasurement(raw, 6) / 10.0f,       // PM10.0

@@ -139,14 +139,6 @@ public class Mode1Register extends SingleByteRegister {
 
   @Override
   public RegisterData toData() throws IOException {
-    return new Mode1Data(
-        isExtClt(),
-        isAutoIncrement(),
-        isSleep(),
-        isRespondToAddr1(),
-        isRespondToAddr2(),
-        isRespondToAddr3(),
-        isEnableAllCall()
-    );
+    return new Mode1Data(isExtClt(), isAutoIncrement(), isSleep(), isRespondToAddr1(), isRespondToAddr2(), isRespondToAddr3(), isEnableAllCall());
   }
 }

@@ -78,41 +78,11 @@ public class GasSensor extends I2CDevice implements Sensor {
     sensorReadingRegister = new SensorReadingRegister(this);
     voltageRegister = new VoltageRegister(this);
 
-    FloatSensorReading concentration = new FloatSensorReading(
-        sensorType.getGasType(),
-        sensorType.getUnits(),
-        "Raw gas concentration from sensor type: " + sensorType.getName(),
-        (float) sensorType.getMinimumRange(),
-        true,
-        (float) sensorType.getMinimumRange(),
-        (float) sensorType.getMaximumRange(),
-        sensorType.getResolution(),
-        this::getConcentration
-    );
+    FloatSensorReading concentration = new FloatSensorReading(sensorType.getGasType(), sensorType.getUnits(), "Raw gas concentration from sensor type: " + sensorType.getName(), (float) sensorType.getMinimumRange(), true, (float) sensorType.getMinimumRange(), (float) sensorType.getMaximumRange(), sensorType.getResolution(), this::getConcentration);
 
-    FloatSensorReading concentrationTempAdj = new FloatSensorReading(
-        "concentrationTempAdj",
-        sensorType.getUnits(),
-        "Temperature-compensated concentration from sensor type: " + sensorType.getName(),
-        (float) sensorType.getMinimumRange(),
-        true,
-        (float) sensorType.getMinimumRange(),
-        (float) sensorType.getMaximumRange(),
-        sensorType.getResolution(),
-        this::getTemperatureAdjustedConcentration
-    );
+    FloatSensorReading concentrationTempAdj = new FloatSensorReading("concentrationTempAdj", sensorType.getUnits(), "Temperature-compensated concentration from sensor type: " + sensorType.getName(), (float) sensorType.getMinimumRange(), true, (float) sensorType.getMinimumRange(), (float) sensorType.getMaximumRange(), sensorType.getResolution(), this::getTemperatureAdjustedConcentration);
 
-    FloatSensorReading temperature = new FloatSensorReading(
-        "temperature",
-        "°C",
-        "Internal sensor temperature",
-        25.0f,
-        true,
-        -30f,
-        70f,
-        1,
-        this::getTemperature
-    );
+    FloatSensorReading temperature = new FloatSensorReading("temperature", "°C", "Internal sensor temperature", 25.0f, true, -30f, 70f, 1, this::getTemperature);
 
     readings = generateSensorReadings(List.of(temperature, concentration, concentrationTempAdj));
   }
@@ -121,8 +91,7 @@ public class GasSensor extends I2CDevice implements Sensor {
   protected float getTemperatureAdjustedConcentration() throws IOException {
     float concentration = concentrationRegister.getConcentration();
     if (sensorType != null && concentration > 0) {
-      return sensorType.getSensorModule().
-          computeGasConcentration(temperatureRegister.getTemperature(), concentration);
+      return sensorType.getSensorModule().computeGasConcentration(temperatureRegister.getTemperature(), concentration);
     }
     return 0;
   }
@@ -153,8 +122,7 @@ public class GasSensor extends I2CDevice implements Sensor {
   @Override
   public String getDescription() {
     if (sensorType != null) {
-      return sensorType.name() + " gas sensor detects from " + sensorType.getMinimumRange() +
-          " to " + sensorType.getMaximumRange() + " " + sensorType.getUnits();
+      return sensorType.name() + " gas sensor detects from " + sensorType.getMinimumRange() + " to " + sensorType.getMaximumRange() + " " + sensorType.getUnits();
     }
     return "Generic Gas Sensor";
   }

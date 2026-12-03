@@ -68,13 +68,6 @@ public class AS3935Sensor extends I2CDevice implements PowerManagement, Sensor, 
   @Getter(lombok.AccessLevel.NONE)
   private final ThreadLocal<SampleState> sampleState = new ThreadLocal<>();
 
-  private record Sample(int energy, int distance, InterruptReason reason) { }
-
-  private static class SampleState {
-    private Sample sample;
-    private IOException failure;
-  }
-
   // Preserve superclass validation and allocation logging before device-specific validation.
   @SuppressWarnings("java:S8433")
   public AS3935Sensor(AddressableDevice device, int tuning) throws IOException {
@@ -97,36 +90,11 @@ public class AS3935Sensor extends I2CDevice implements PowerManagement, Sensor, 
     synchronized (I2CDeviceScheduler.getI2cBusLock()) {
       reset();
     }
-    IntegerSensorReading energySensor = new IntegerSensorReading(
-        "lightning_energy",
-        "arbitrary",
-        "Raw energy for the reported lightning interrupt; zero otherwise",
-        1200,
-        true,
-        0,
-        0x1FFFFF,
-        () -> getSample().energy()
-    );
+    IntegerSensorReading energySensor = new IntegerSensorReading("lightning_energy", "arbitrary", "Raw energy for the reported lightning interrupt; zero otherwise", 1200, true, 0, 0x1FFFFF, () -> getSample().energy());
 
-    IntegerSensorReading distance = new IntegerSensorReading(
-        "lightning_distance",
-        "km",
-        "Estimated storm distance in km; -1 when unavailable",
-        5,
-        true,
-        -1,
-        40,
-        () -> getSample().distance()
-    );
+    IntegerSensorReading distance = new IntegerSensorReading("lightning_distance", "km", "Estimated storm distance in km; -1 when unavailable", 5, true, -1, 40, () -> getSample().distance());
 
-    StringSensorReading reason = new StringSensorReading(
-        "interrupt_reason",
-        "",
-        "Last interrupt reason (e.g., noise, disturber, lightning)",
-        "lightning",
-        true,
-        () -> getSample().reason().getDescription()
-    );
+    StringSensorReading reason = new StringSensorReading("interrupt_reason", "", "Last interrupt reason (e.g., noise, disturber, lightning)", "lightning", true, () -> getSample().reason().getDescription());
 
     readings = generateSensorReadings(List.of(energySensor, distance, reason));
   }
@@ -258,6 +226,14 @@ public class AS3935Sensor extends I2CDevice implements PowerManagement, Sensor, 
   @Override
   public DeviceType getType() {
     return DeviceType.SENSOR;
+  }
+
+  private record Sample(int energy, int distance, InterruptReason reason) {
+  }
+
+  private static class SampleState {
+    private Sample sample;
+    private IOException failure;
   }
 
 }

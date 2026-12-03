@@ -34,12 +34,7 @@ public class Alarm1ModeRegister extends Register {
   private final HourRegister hourRegister;
   private final AlarmDayRegister dayRegister;
 
-  public Alarm1ModeRegister(
-      I2CDevice sensor,
-      SecondsRegister secondsRegister,
-      MinutesRegister minutesRegister,
-      HourRegister hourRegister,
-      AlarmDayRegister dayRegister) {
+  public Alarm1ModeRegister(I2CDevice sensor, SecondsRegister secondsRegister, MinutesRegister minutesRegister, HourRegister hourRegister, AlarmDayRegister dayRegister) {
     super(sensor, 0x80, "");
     this.secondsRegister = secondsRegister;
     this.minutesRegister = minutesRegister;

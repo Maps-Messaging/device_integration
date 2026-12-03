@@ -21,14 +21,15 @@ package io.mapsmessaging.devices.serial.devices.sensors.sen0547;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import io.mapsmessaging.devices.DeviceType;
 import io.mapsmessaging.devices.DeviceController;
-import java.util.List;
+import io.mapsmessaging.devices.DeviceType;
 import io.mapsmessaging.devices.serial.SerialDeviceController;
 import io.mapsmessaging.devices.serial.devices.sensors.SerialDevice;
 import io.mapsmessaging.schemas.config.SchemaConfig;
 import io.mapsmessaging.schemas.config.impl.JsonSchemaConfig;
+
 import java.io.IOException;
+import java.util.List;
 
 public class Stl19pController extends SerialDeviceController {
 
@@ -58,7 +59,9 @@ public class Stl19pController extends SerialDeviceController {
   }
 
   @Override
-  public boolean hasComputedDevices() { return changeController != null; }
+  public boolean hasComputedDevices() {
+    return changeController != null;
+  }
 
   @Override
   public List<? extends DeviceController> getComputedDevices() {
@@ -100,7 +103,8 @@ public class Stl19pController extends SerialDeviceController {
   @Override
   public byte[] getDeviceState() throws IOException {
     Stl19pSensor.Scan frame = sensor.getData();
-    if (frame == null) return null;
+    if (frame == null)
+      return null;
     JsonObject result = gson.toJsonTree(frame).getAsJsonObject();
     result.addProperty("hasData", true);
     return convert(result);
@@ -124,8 +128,10 @@ public class Stl19pController extends SerialDeviceController {
   @Override
   public void close() {
     if (sensor != null) {
-      if (changeController != null) changeController.close();
-      if (detailedController != null) detailedController.close();
+      if (changeController != null)
+        changeController.close();
+      if (detailedController != null)
+        detailedController.close();
       sensor.close();
     }
   }

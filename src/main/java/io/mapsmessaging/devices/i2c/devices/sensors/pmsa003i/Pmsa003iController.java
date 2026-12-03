@@ -39,6 +39,11 @@ public class Pmsa003iController extends I2CDeviceController {
     sensor = null;
   }
 
+  public Pmsa003iController(AddressableDevice device) {
+    super(device);
+    sensor = new Pmsa003iSensor(device);
+  }
+
   @Override
   public String getName() {
     return "PMSA003I";
@@ -47,11 +52,6 @@ public class Pmsa003iController extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "Air Quality sensor";
-  }
-
-  public Pmsa003iController(AddressableDevice device) {
-    super(device);
-    sensor = new Pmsa003iSensor(device);
   }
 
   public I2CDevice getDevice() {
@@ -86,7 +86,7 @@ public class Pmsa003iController extends I2CDeviceController {
 
 
   public SchemaConfig getSchema() {
-    JsonSchemaConfig config =  new JsonSchemaConfig(buildSchema(sensor));
+    JsonSchemaConfig config = new JsonSchemaConfig(buildSchema(sensor));
     config.setComments("Air Quality Breakout");
     config.setTitle(getName());
     config.setVersion(1);

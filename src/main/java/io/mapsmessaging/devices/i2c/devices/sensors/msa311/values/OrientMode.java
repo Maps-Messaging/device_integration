@@ -23,10 +23,7 @@ import lombok.Getter;
 
 @Getter
 public enum OrientMode {
-  SYMMETRICAL(0b00),
-  HIGH_ASYMMETRICAL(0b01),
-  LOW_ASYMMETRICAL(0b10),
-  SYMMETRICAL2(0b11);
+  SYMMETRICAL(0b00), HIGH_ASYMMETRICAL(0b01), LOW_ASYMMETRICAL(0b10), SYMMETRICAL2(0b11);
 
   private final int value;
 

@@ -43,7 +43,7 @@ public class AgingRegister extends SingleByteRegister {
 
   @Override
   public boolean fromData(RegisterData input) throws IOException {
-    if (input instanceof AgingData data ) {
+    if (input instanceof AgingData data) {
       setAging(data.getAging());
       return true;
     }

@@ -37,6 +37,11 @@ public class AS3935Controller extends I2CDeviceController {
     sensor = null;
   }
 
+  protected AS3935Controller(AddressableDevice device) throws IOException {
+    super(device);
+    sensor = new AS3935Sensor(device, 12);
+  }
+
   @Override
   public String getName() {
     return "AS3935";
@@ -45,11 +50,6 @@ public class AS3935Controller extends I2CDeviceController {
   @Override
   public String getDescription() {
     return "Lightning Detector";
-  }
-
-  protected AS3935Controller(AddressableDevice device) throws IOException {
-    super(device);
-    sensor = new AS3935Sensor(device, 12);
   }
 
   public I2CDevice getDevice() {
@@ -68,9 +68,7 @@ public class AS3935Controller extends I2CDeviceController {
       int threshold = i2cDevice.readRegister(1);
       int lightning = i2cDevice.readRegister(2);
       int gain = (afe >> 1) & 0x1f;
-      return afe >= 0 && threshold >= 0 && lightning >= 0
-          && (afe & 0xc0) == 0 && (gain == 0x12 || gain == 0x0e)
-          && (threshold & 0x80) == 0 && (lightning & 0x80) != 0;
+      return afe >= 0 && threshold >= 0 && lightning >= 0 && (afe & 0xc0) == 0 && (gain == 0x12 || gain == 0x0e) && (threshold & 0x80) == 0 && (lightning & 0x80) != 0;
     } catch (com.pi4j.exception.Pi4JException _) {
       return false;
     }

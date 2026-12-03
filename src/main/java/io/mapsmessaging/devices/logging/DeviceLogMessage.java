@@ -28,36 +28,19 @@ import lombok.Getter;
 public enum DeviceLogMessage implements LogMessage {
 
   //<editor-fold desc="Bus Manager messages">
-  BUS_MANAGER_STARTUP(LEVEL.WARN, BUS.MANAGER, "Bus Manager starting up"),
-  BUS_MANAGER_CONFIGURE_DEVICES(LEVEL.DEBUG, BUS.MANAGER, "Configure devices called"),
-  BUS_MANAGER_PROVIDER(LEVEL.WARN, BUS.MANAGER, "Using GPIO Provider {} from PiGPIO"),
-  BUS_MANAGER_SHUTDOWN(LEVEL.WARN, BUS.MANAGER, "Bus Manager shutting down"),
+  BUS_MANAGER_STARTUP(LEVEL.WARN, BUS.MANAGER, "Bus Manager starting up"), BUS_MANAGER_CONFIGURE_DEVICES(LEVEL.DEBUG, BUS.MANAGER, "Configure devices called"), BUS_MANAGER_PROVIDER(LEVEL.WARN, BUS.MANAGER, "Using GPIO Provider {} from PiGPIO"), BUS_MANAGER_SHUTDOWN(LEVEL.WARN, BUS.MANAGER, "Bus Manager shutting down"),
   //</editor-fold>
 
   //<editor-fold desc="I2C Bus Manager messages">
-  I2C_BUS_MANAGER_STARTUP(LEVEL.WARN, BUS.I2C, "I2C Bus Manager starting up"),
-  I2C_BUS_LOADED_DEVICE(LEVEL.WARN, BUS.I2C, "I2C Bus Manager ServiceLoader discovered device {} "),
-  I2C_BUS_ALLOCATING_ADDRESS(LEVEL.WARN, BUS.I2C, "I2C Bus Manager allocating I2C address {} for device {}"),
-  I2C_BUS_CONFIGURING_DEVICE(LEVEL.WARN, BUS.I2C, "I2C Bus Manager configuring device {} at address {}"),
-  I2C_BUS_DEVICE_NOT_FOUND(LEVEL.WARN, BUS.I2C, "I2C Bus Manager failed to locate {}, unknown device"),
-  I2C_BUS_MANAGER_SHUTDOWN(LEVEL.WARN, BUS.I2C, "I2C Bus Manager shutting down"),
-  I2C_BUS_SCAN(LEVEL.WARN, BUS.I2C, "I2C Detect : {}"),
-  I2C_BUS_SCAN_MULTIPLE_DEVICES(LEVEL.WARN, BUS.I2C, "Unable to detect which device has been found, needs to be configured {}"),
+  I2C_BUS_MANAGER_STARTUP(LEVEL.WARN, BUS.I2C, "I2C Bus Manager starting up"), I2C_BUS_LOADED_DEVICE(LEVEL.WARN, BUS.I2C, "I2C Bus Manager ServiceLoader discovered device {} "), I2C_BUS_ALLOCATING_ADDRESS(LEVEL.WARN, BUS.I2C, "I2C Bus Manager allocating I2C address {} for device {}"), I2C_BUS_CONFIGURING_DEVICE(LEVEL.WARN, BUS.I2C, "I2C Bus Manager configuring device {} at address {}"), I2C_BUS_DEVICE_NOT_FOUND(LEVEL.WARN, BUS.I2C, "I2C Bus Manager failed to locate {}, unknown device"), I2C_BUS_MANAGER_SHUTDOWN(LEVEL.WARN, BUS.I2C, "I2C Bus Manager shutting down"), I2C_BUS_SCAN(LEVEL.WARN, BUS.I2C, "I2C Detect : {}"), I2C_BUS_SCAN_MULTIPLE_DEVICES(LEVEL.WARN, BUS.I2C, "Unable to detect which device has been found, needs to be configured {}"),
   //</editor-fold>
 
   //<editor-fold desc="Bus Device messages">
-  I2C_BUS_DEVICE_ALLOCATED(LEVEL.WARN, BUS.I2C_DEVICE, "Allocating device on Bus: {} Address: {}"),
-  I2C_BUS_DEVICE_CLOSE(LEVEL.WARN, BUS.I2C_DEVICE, "Closing device on Bus: {} Address: {}"),
-  I2C_BUS_DEVICE_READ(LEVEL.DEBUG, BUS.I2C_DEVICE, "Reading from device on Bus: {} Address: {}, Register: {}, Data : {}"),
-  I2C_BUS_DEVICE_WRITE(LEVEL.DEBUG, BUS.I2C_DEVICE, "Writing to device on Bus: {} Address: {}, Register: {}, Data : {}"),
-  I2C_BUS_DEVICE_DELAY(LEVEL.DEBUG, BUS.I2C_DEVICE, "Delaying device on Bus: {} Address: {} for {}ms"),
+  I2C_BUS_DEVICE_ALLOCATED(LEVEL.WARN, BUS.I2C_DEVICE, "Allocating device on Bus: {} Address: {}"), I2C_BUS_DEVICE_CLOSE(LEVEL.WARN, BUS.I2C_DEVICE, "Closing device on Bus: {} Address: {}"), I2C_BUS_DEVICE_READ(LEVEL.DEBUG, BUS.I2C_DEVICE, "Reading from device on Bus: {} Address: {}, Register: {}, Data : {}"), I2C_BUS_DEVICE_WRITE(LEVEL.DEBUG, BUS.I2C_DEVICE, "Writing to device on Bus: {} Address: {}, Register: {}, Data : {}"), I2C_BUS_DEVICE_DELAY(LEVEL.DEBUG, BUS.I2C_DEVICE, "Delaying device on Bus: {} Address: {} for {}ms"),
 
-  I2C_BUS_DEVICE_READ_REQUEST(LEVEL.DEBUG, BUS.I2C_DEVICE, "{}, requesting {} and received result {}"),
-  I2C_BUS_DEVICE_WRITE_REQUEST(LEVEL.DEBUG, BUS.I2C_DEVICE, "{} Called {}"),
+  I2C_BUS_DEVICE_READ_REQUEST(LEVEL.DEBUG, BUS.I2C_DEVICE, "{}, requesting {} and received result {}"), I2C_BUS_DEVICE_WRITE_REQUEST(LEVEL.DEBUG, BUS.I2C_DEVICE, "{} Called {}"),
 
-  I2C_BUS_INVALID_DATE(LEVEL.ERROR, BUS.I2C_DEVICE, "Invalid date received Year:{}, Month:{}, Date:{}"),
-  I2C_BUS_INVALID_TIME(LEVEL.ERROR, BUS.I2C_DEVICE, "Invalid time received Hour:{}, Minute:{}, Second:{}"),
-  I2C_BUS_DEVICE_REQUEST_FAILED(LEVEL.DEBUG, BUS.I2C_DEVICE, "{} Failed on request {}, reason {}"),
+  I2C_BUS_INVALID_DATE(LEVEL.ERROR, BUS.I2C_DEVICE, "Invalid date received Year:{}, Month:{}, Date:{}"), I2C_BUS_INVALID_TIME(LEVEL.ERROR, BUS.I2C_DEVICE, "Invalid time received Hour:{}, Minute:{}, Second:{}"), I2C_BUS_DEVICE_REQUEST_FAILED(LEVEL.DEBUG, BUS.I2C_DEVICE, "{} Failed on request {}, reason {}"),
   //</editor-fold>
 
   SERIAL_SENSOR_READ_FAILED(LEVEL.WARN, BUS.SERIAL, "{} Failed to read sensor: {}"),
@@ -99,12 +82,7 @@ public enum DeviceLogMessage implements LogMessage {
 
   @Getter
   public enum BUS implements Category {
-    MANAGER("Manager"),
-    I2C("I2C"),
-    I2C_DEVICE("I2C-DEVICE"),
-    SPI("SPI"),
-    SERIAL("Serial"),
-    ONE_WIRE("1Wire");
+    MANAGER("Manager"), I2C("I2C"), I2C_DEVICE("I2C-DEVICE"), SPI("SPI"), SERIAL("Serial"), ONE_WIRE("1Wire");
 
     private final String description;
 

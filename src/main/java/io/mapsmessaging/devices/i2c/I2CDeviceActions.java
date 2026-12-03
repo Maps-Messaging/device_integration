@@ -15,19 +15,19 @@ import com.google.gson.JsonObject;
 import io.mapsmessaging.devices.deviceinterfaces.PowerManagement;
 import io.mapsmessaging.devices.deviceinterfaces.Resetable;
 import io.mapsmessaging.devices.i2c.devices.drivers.pca9685.Pca9685Device;
-import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.Ds3231Rtc;
-import io.mapsmessaging.devices.i2c.devices.sensors.bno055.BNO055Sensor;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 import io.mapsmessaging.devices.i2c.devices.gpio.mcp23017.Mcp23017Device;
+import io.mapsmessaging.devices.i2c.devices.rtc.ds3231.Ds3231Rtc;
 import io.mapsmessaging.devices.i2c.devices.sensors.bme688.BME688Sensor;
+import io.mapsmessaging.devices.i2c.devices.sensors.bno055.BNO055Sensor;
 import io.mapsmessaging.devices.i2c.devices.sensors.lps25.Lps25Sensor;
 import io.mapsmessaging.devices.i2c.devices.sensors.pn532.Pn532Sensor;
 import io.mapsmessaging.devices.i2c.devices.sensors.sen0539.Sen0539Sensor;
 import io.mapsmessaging.devices.i2c.devices.sensors.sen6x.Sen6xSensor;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Map;
 
 /**
@@ -88,31 +88,24 @@ final class I2CDeviceActions {
     }
     if (device instanceof Mcp23017Device) {
       Param pin = integer("pin", 0, 15);
-      for (String action : new String[]{"SET_INPUT", "SET_OUTPUT", "SET_HIGH", "SET_LOW",
-          "ENABLE_PULL_UP", "DISABLE_PULL_UP", "ENABLE_INTERRUPT", "DISABLE_INTERRUPT",
-          "SET_INTERRUPT_ON_HIGH", "SET_INTERRUPT_ON_LOW", "GET_PIN_STATE"}) {
+      for (String action : new String[]{"SET_INPUT", "SET_OUTPUT", "SET_HIGH", "SET_LOW", "ENABLE_PULL_UP", "DISABLE_PULL_UP", "ENABLE_INTERRUPT", "DISABLE_INTERRUPT", "SET_INTERRUPT_ON_HIGH", "SET_INTERRUPT_ON_LOW", "GET_PIN_STATE"}) {
         add(commands, action, action.replace('_', ' ').toLowerCase(), pin);
       }
     }
     if (device instanceof Pca9685Device) {
       add(commands, "SET_PWM_FREQUENCY", "Set PWM frequency in hertz", number("frequency", 40, 1200));
-      add(commands, "SET_PWM", "Set one PWM channel", integer("channel", 0, 15),
-          integer("on", 0, 4095), integer("off", 0, 4095));
+      add(commands, "SET_PWM", "Set one PWM channel", integer("channel", 0, 15), integer("on", 0, 4095), integer("off", 0, 4095));
       add(commands, "SET_ALL_PWM", "Set all PWM channels", integer("on", 0, 4095), integer("off", 0, 4095));
     }
     if (device instanceof Pn532Sensor) {
       add(commands, "POLL_TAG", "Poll for an NFC tag and return its UID");
       add(commands, "GET_CARD_INFORMATION", "Read information about the selected NFC card");
       add(commands, "READ_NTAG", "Read 16 bytes beginning at an NTAG page", integer("page", 0, 231));
-      add(commands, "WRITE_NTAG", "Write four bytes to an NTAG user page",
-          integer("page", 4, 225), bytes("data", 4));
+      add(commands, "WRITE_NTAG", "Write four bytes to an NTAG user page", integer("page", 4, 225), bytes("data", 4));
       add(commands, "READ_ULTRALIGHT", "Read four bytes from an Ultralight page", integer("page", 0, 41));
-      add(commands, "WRITE_ULTRALIGHT", "Write four bytes to an Ultralight page",
-          integer("page", 4, 225), bytes("data", 4));
-      add(commands, "READ_MIFARE_BLOCK", "Read 16 bytes from an authenticated MIFARE block",
-          integer("block", 0, 255));
-      add(commands, "WRITE_MIFARE_BLOCK", "Write 16 bytes to an authenticated MIFARE data block",
-          integer("block", 0, 255), bytes("data", 16));
+      add(commands, "WRITE_ULTRALIGHT", "Write four bytes to an Ultralight page", integer("page", 4, 225), bytes("data", 4));
+      add(commands, "READ_MIFARE_BLOCK", "Read 16 bytes from an authenticated MIFARE block", integer("block", 0, 255));
+      add(commands, "WRITE_MIFARE_BLOCK", "Write 16 bytes to an authenticated MIFARE data block", integer("block", 0, 255), bytes("data", 16));
     }
   }
 
@@ -138,32 +131,58 @@ final class I2CDeviceActions {
   private static byte[] dispatch(I2CDevice device, String command, JsonObject request) throws IOException {
     if (device instanceof Sen6xSensor sen) {
       return switch (command) {
-        case "START_MEASUREMENT" -> { sen.powerOn(); yield ok(); }
-        case "STOP_MEASUREMENT" -> { sen.powerOff(); yield ok(); }
-        case "RESET" -> { sen.reset(); yield ok(); }
-        case "START_FAN_CLEANING" -> { sen.startFanCleaning(); yield requested(); }
+        case "START_MEASUREMENT" -> {
+          sen.powerOn();
+          yield ok();
+        }
+        case "STOP_MEASUREMENT" -> {
+          sen.powerOff();
+          yield ok();
+        }
+        case "RESET" -> {
+          sen.reset();
+          yield ok();
+        }
+        case "START_FAN_CLEANING" -> {
+          sen.startFanCleaning();
+          yield requested();
+        }
         case "GET_FIRMWARE_VERSION" -> value(sen.getFirmwareVersion());
-        case "CLEAR_DEVICE_STATE" -> { sen.getClearDeviceStateCommand().execute(); yield ok(); }
+        case "CLEAR_DEVICE_STATE" -> {
+          sen.getClearDeviceStateCommand().execute();
+          yield ok();
+        }
         default -> throw new IOException("Unsupported SEN6x action: " + command);
       };
     }
     if (device instanceof PowerManagement power) {
-      if ("POWER_ON".equals(command)) { power.powerOn(); return ok(); }
-      if ("POWER_OFF".equals(command)) { power.powerOff(); return ok(); }
+      if ("POWER_ON".equals(command)) {
+        power.powerOn();
+        return ok();
+      }
+      if ("POWER_OFF".equals(command)) {
+        power.powerOff();
+        return ok();
+      }
     }
     if (device instanceof Resetable resetable) {
-      if ("RESET".equals(command)) { resetable.reset(); return ok(); }
-      if ("SOFT_RESET".equals(command)) { resetable.softReset(); return ok(); }
+      if ("RESET".equals(command)) {
+        resetable.reset();
+        return ok();
+      }
+      if ("SOFT_RESET".equals(command)) {
+        resetable.softReset();
+        return ok();
+      }
     }
     if (device instanceof Ds3231Rtc clock) {
       switch (command) {
         case "SET_DATE_TIME" -> clock.setDateTime(LocalDateTime.parse(request.get("dateTime").getAsString()));
         case "SET_DATE" -> clock.setDate(LocalDate.parse(request.get("date").getAsString()));
         case "SET_TIME" -> clock.setTime(LocalTime.parse(request.get("time").getAsString()));
-        case "SET_ALARM_DATE_TIME" -> clock.setAlarm(intValue(request, "alarm"),
-            LocalDateTime.parse(request.get("dateTime").getAsString()));
-        case "SET_ALARM_TIME" -> clock.setAlarm(intValue(request, "alarm"),
-            LocalTime.parse(request.get("time").getAsString()));
+        case "SET_ALARM_DATE_TIME" ->
+            clock.setAlarm(intValue(request, "alarm"), LocalDateTime.parse(request.get("dateTime").getAsString()));
+        case "SET_ALARM_TIME" -> clock.setAlarm(intValue(request, "alarm"), LocalTime.parse(request.get("time").getAsString()));
         default -> throw new IOException("Unsupported RTC action: " + command);
       }
       return ok();
@@ -181,8 +200,14 @@ final class I2CDeviceActions {
       return ok();
     }
     if (device instanceof BME688Sensor bme) {
-      if ("START_FORCED_MODE".equals(command)) { bme.startForceMode(); return ok(); }
-      if ("START_PARALLEL_MODE".equals(command)) { bme.startParallelMode(); return ok(); }
+      if ("START_FORCED_MODE".equals(command)) {
+        bme.startForceMode();
+        return ok();
+      }
+      if ("START_PARALLEL_MODE".equals(command)) {
+        bme.startParallelMode();
+        return ok();
+      }
     }
     if (device instanceof Sen0539Sensor voice) {
       switch (command) {
@@ -197,16 +222,46 @@ final class I2CDeviceActions {
     if (device instanceof Mcp23017Device gpio) {
       int pin = intValue(request, "pin");
       return switch (command) {
-        case "SET_INPUT" -> { gpio.setInput(pin); yield ok(); }
-        case "SET_OUTPUT" -> { gpio.setOutput(pin); yield ok(); }
-        case "SET_HIGH" -> { gpio.setHigh(pin); yield ok(); }
-        case "SET_LOW" -> { gpio.setLow(pin); yield ok(); }
-        case "ENABLE_PULL_UP" -> { gpio.enablePullUp(pin); yield ok(); }
-        case "DISABLE_PULL_UP" -> { gpio.disablePullUp(pin); yield ok(); }
-        case "ENABLE_INTERRUPT" -> { gpio.enableInterrupt(pin); yield ok(); }
-        case "DISABLE_INTERRUPT" -> { gpio.disableInterrupt(pin); yield ok(); }
-        case "SET_INTERRUPT_ON_HIGH" -> { gpio.setOnHigh(pin); yield ok(); }
-        case "SET_INTERRUPT_ON_LOW" -> { gpio.setOnLow(pin); yield ok(); }
+        case "SET_INPUT" -> {
+          gpio.setInput(pin);
+          yield ok();
+        }
+        case "SET_OUTPUT" -> {
+          gpio.setOutput(pin);
+          yield ok();
+        }
+        case "SET_HIGH" -> {
+          gpio.setHigh(pin);
+          yield ok();
+        }
+        case "SET_LOW" -> {
+          gpio.setLow(pin);
+          yield ok();
+        }
+        case "ENABLE_PULL_UP" -> {
+          gpio.enablePullUp(pin);
+          yield ok();
+        }
+        case "DISABLE_PULL_UP" -> {
+          gpio.disablePullUp(pin);
+          yield ok();
+        }
+        case "ENABLE_INTERRUPT" -> {
+          gpio.enableInterrupt(pin);
+          yield ok();
+        }
+        case "DISABLE_INTERRUPT" -> {
+          gpio.disableInterrupt(pin);
+          yield ok();
+        }
+        case "SET_INTERRUPT_ON_HIGH" -> {
+          gpio.setOnHigh(pin);
+          yield ok();
+        }
+        case "SET_INTERRUPT_ON_LOW" -> {
+          gpio.setOnLow(pin);
+          yield ok();
+        }
         case "GET_PIN_STATE" -> {
           JsonObject state = new JsonObject();
           state.addProperty("output", gpio.isOutput(pin));
@@ -230,22 +285,24 @@ final class I2CDeviceActions {
         case "POLL_TAG" -> value(nfc.poll());
         case "GET_CARD_INFORMATION" -> json(nfc.getInformation());
         case "READ_NTAG" -> value(nfc.readNTAG(intValue(request, "page")));
-        case "WRITE_NTAG" -> { nfc.writeNTAG(intValue(request, "page"), byteValue(request, "data")); yield ok(); }
+        case "WRITE_NTAG" -> {
+          nfc.writeNTAG(intValue(request, "page"), byteValue(request, "data"));
+          yield ok();
+        }
         case "READ_ULTRALIGHT" -> value(nfc.readUltralight(intValue(request, "page")));
         case "WRITE_ULTRALIGHT" -> {
-          nfc.writeUltralight(intValue(request, "page"), byteValue(request, "data")); yield ok();
+          nfc.writeUltralight(intValue(request, "page"), byteValue(request, "data"));
+          yield ok();
         }
         case "READ_MIFARE_BLOCK" -> value(nfc.readMifareBlock(intValue(request, "block")));
         case "WRITE_MIFARE_BLOCK" -> {
-          nfc.writeMifareBlock(intValue(request, "block"), byteValue(request, "data")); yield ok();
+          nfc.writeMifareBlock(intValue(request, "block"), byteValue(request, "data"));
+          yield ok();
         }
         default -> throw new IOException("Unsupported NFC action: " + command);
       };
     }
     throw new IOException("Unsupported I2C action: " + command);
-  }
-
-  private record Param(String name, String type, Number minimum, Number maximum, Integer length) {
   }
 
   private static Param integer(String name, int minimum, int maximum) {
@@ -288,12 +345,22 @@ final class I2CDeviceActions {
         schema.addProperty("maxItems", param.length());
       } else {
         if ("string".equals(param.type())) {
-          if ("dateTime".equals(param.name())) { schema.addProperty("description", "ISO-8601 local date and time, without an offset"); }
-          if ("date".equals(param.name())) { schema.addProperty("format", "date"); }
-          if ("time".equals(param.name())) { schema.addProperty("description", "ISO-8601 local time, without an offset"); }
+          if ("dateTime".equals(param.name())) {
+            schema.addProperty("description", "ISO-8601 local date and time, without an offset");
+          }
+          if ("date".equals(param.name())) {
+            schema.addProperty("format", "date");
+          }
+          if ("time".equals(param.name())) {
+            schema.addProperty("description", "ISO-8601 local time, without an offset");
+          }
         }
-        if (param.minimum() != null) { schema.addProperty("minimum", param.minimum()); }
-        if (param.maximum() != null) { schema.addProperty("maximum", param.maximum()); }
+        if (param.minimum() != null) {
+          schema.addProperty("minimum", param.minimum());
+        }
+        if (param.maximum() != null) {
+          schema.addProperty("maximum", param.maximum());
+        }
       }
       properties.add(param.name(), schema);
       required.add(param.name());
@@ -336,8 +403,12 @@ final class I2CDeviceActions {
   private static void validate(JsonObject request, JsonObject schema) throws IOException {
     JsonObject fields = schema.getAsJsonObject("properties");
     for (Map.Entry<String, JsonElement> item : request.entrySet()) {
-      if ("command".equals(item.getKey())) { continue; }
-      if (!fields.has(item.getKey())) { throw new IOException("Unexpected parameter: " + item.getKey()); }
+      if ("command".equals(item.getKey())) {
+        continue;
+      }
+      if (!fields.has(item.getKey())) {
+        throw new IOException("Unexpected parameter: " + item.getKey());
+      }
     }
     for (Map.Entry<String, JsonElement> item : fields.entrySet()) {
       String key = item.getKey();
@@ -356,7 +427,9 @@ final class I2CDeviceActions {
           throw new IOException("Incorrect byte-array size for " + key);
         }
         for (JsonElement entry : value.getAsJsonArray()) {
-          if (!isIntInRange(entry, 0, 255)) { throw new IOException("Invalid byte value for " + key); }
+          if (!isIntInRange(entry, 0, 255)) {
+            throw new IOException("Invalid byte value for " + key);
+          }
         }
       } else if ("string".equals(type)) {
         if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) {
@@ -369,8 +442,7 @@ final class I2CDeviceActions {
           throw new IOException("Parameter must be an integer: " + key);
         }
         double numeric = value.getAsDouble();
-        if (!Double.isFinite(numeric) || numeric < constraints.get("minimum").getAsDouble()
-            || numeric > constraints.get("maximum").getAsDouble()) {
+        if (!Double.isFinite(numeric) || numeric < constraints.get("minimum").getAsDouble() || numeric > constraints.get("maximum").getAsDouble()) {
           throw new IOException("Parameter outside range: " + key);
         }
       }
@@ -378,8 +450,7 @@ final class I2CDeviceActions {
   }
 
   private static boolean isIntInRange(JsonElement value, int minimum, int maximum) {
-    return value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() && isWhole(value)
-        && value.getAsDouble() >= minimum && value.getAsDouble() <= maximum;
+    return value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() && isWhole(value) && value.getAsDouble() >= minimum && value.getAsDouble() <= maximum;
   }
 
   private static boolean isWhole(JsonElement value) {
@@ -429,5 +500,8 @@ final class I2CDeviceActions {
 
   private static byte[] json(Object result) throws IOException {
     return MAPPER.writeValueAsBytes(result);
+  }
+
+  private record Param(String name, String type, Number minimum, Number maximum, Integer length) {
   }
 }

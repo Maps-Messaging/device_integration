@@ -19,11 +19,5 @@
 
 package io.mapsmessaging.devices.sensorreadings;
 
-import lombok.Data;
-
-@Data
-public class Orientation {
-  private final double x;
-  private final double y;
-  private final double z;
+public record Orientation(double x, double y, double z) {
 }

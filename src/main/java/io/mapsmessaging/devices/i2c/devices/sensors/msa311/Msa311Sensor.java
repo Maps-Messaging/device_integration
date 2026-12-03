@@ -113,41 +113,11 @@ public class Msa311Sensor extends I2CDevice implements Sensor, PowerManagement, 
     yOffsetCompensation = new OffsetCompensationRegister(this, 0x39, "Y offset compensation");
     zOffsetCompensation = new OffsetCompensationRegister(this, 0x3A, "Z offset compensation");
 
-    FloatSensorReading xOrientation = new FloatSensorReading(
-        "x_orientation",
-        "m/s²",
-        "X-axis acceleration from MSA311 sensor",
-        0.0f,
-        true,
-        -100f,
-        100f,
-        2,
-        this::getX
-    );
+    FloatSensorReading xOrientation = new FloatSensorReading("x_orientation", "m/s²", "X-axis acceleration from MSA311 sensor", 0.0f, true, -100f, 100f, 2, this::getX);
 
-    FloatSensorReading yOrientation = new FloatSensorReading(
-        "y_orientation",
-        "m/s²",
-        "Y-axis acceleration from MSA311 sensor",
-        0.0f,
-        true,
-        -100f,
-        100f,
-        2,
-        this::getY
-    );
+    FloatSensorReading yOrientation = new FloatSensorReading("y_orientation", "m/s²", "Y-axis acceleration from MSA311 sensor", 0.0f, true, -100f, 100f, 2, this::getY);
 
-    FloatSensorReading zOrientation = new FloatSensorReading(
-        "z_orientation",
-        "m/s²",
-        "Z-axis acceleration from MSA311 sensor",
-        9.8f,
-        true,
-        -100f,
-        100f,
-        2,
-        this::getZ
-    );
+    FloatSensorReading zOrientation = new FloatSensorReading("z_orientation", "m/s²", "Z-axis acceleration from MSA311 sensor", 9.8f, true, -100f, 100f, 2, this::getZ);
 
     readings = generateSensorReadings(List.of(xOrientation, yOrientation, zOrientation));
     initialise();

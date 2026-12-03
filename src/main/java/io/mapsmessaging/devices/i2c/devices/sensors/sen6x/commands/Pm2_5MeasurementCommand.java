@@ -24,21 +24,11 @@ import java.io.IOException;
 public class Pm2_5MeasurementCommand extends AbstractMeasurementCommand {
 
   public Pm2_5MeasurementCommand(Sen6xMeasurementManager manager) {
-    super(
-        manager,
-        "pm_2_5",
-        "µg/m³",
-        "Particulate Matter 2.5 concentration",
-        12.0f,
-        true,
-        0.0f,
-        1000.0f,
-        1
-    );
+    super(manager, "pm_2_5", "µg/m³", "Particulate Matter 2.5 concentration", 12.0f, true, 0.0f, 1000.0f, 1);
   }
 
   @Override
   public float getValue() throws IOException {
-    return manager.getMeasurementBlock().getPm2_5();
+    return manager.getMeasurementBlock().pm2_5();
   }
 }

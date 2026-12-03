@@ -158,10 +158,12 @@ public class BitsetRegister extends Register {
     StringBuilder stringBuilder = new StringBuilder();
     int c = 0;
     for (byte b : buffer) {
-      if (c != 0) stringBuilder.append("\t");
+      if (c != 0)
+        stringBuilder.append("\t");
       stringBuilder.append(displayRegister(length, getAddress() + c, b));
       c++;
-      if (c < buffer.length) stringBuilder.append("\n");
+      if (c < buffer.length)
+        stringBuilder.append("\n");
     }
     return stringBuilder.toString();
   }

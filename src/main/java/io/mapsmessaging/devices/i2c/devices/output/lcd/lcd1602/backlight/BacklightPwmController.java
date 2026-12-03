@@ -90,4 +90,5 @@ public abstract class BacklightPwmController extends I2CDeviceController {
     config.setResourceType("pwm");
     config.setDescription("LCD backlight PWM output; no JSON state or command fields currently exposed");
     return config;
-  }}
+  }
+}

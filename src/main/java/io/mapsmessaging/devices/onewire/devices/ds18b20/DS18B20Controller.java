@@ -38,6 +38,10 @@ public class DS18B20Controller extends OneWireDeviceController {
     sensor = null;
   }
 
+  public DS18B20Controller(File path) {
+    sensor = new DS18B20Device(path);
+  }
+
   @Override
   public String getName() {
     return "DS18B20";
@@ -46,10 +50,6 @@ public class DS18B20Controller extends OneWireDeviceController {
   @Override
   public String getDescription() {
     return "Temperature sensor";
-  }
-
-  public DS18B20Controller(File path) {
-    sensor = new DS18B20Device(path);
   }
 
   public String getId() {
