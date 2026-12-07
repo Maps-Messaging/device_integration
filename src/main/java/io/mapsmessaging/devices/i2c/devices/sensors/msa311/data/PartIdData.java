@@ -22,10 +22,8 @@ package io.mapsmessaging.devices.i2c.devices.sensors.msa311.data;
 import com.fasterxml.jackson.databind.annotation.JsonTypeIdResolver;
 import io.mapsmessaging.devices.deviceinterfaces.RegisterData;
 import io.mapsmessaging.devices.io.TypeNameResolver;
-import lombok.AllArgsConstructor;
 
 @JsonTypeIdResolver(value = TypeNameResolver.class)
-@AllArgsConstructor
 public record PartIdData(int id) implements RegisterData {
 }
 
